@@ -1352,3 +1352,167 @@ main h1:not(.hero h1) { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.08; 
 .room-close-button{margin-top:.65rem;width:100%;border-color:rgba(255,110,110,.45);color:#ffb0b0}
 .room-close-button:hover{background:rgba(255,90,90,.1)}
 .room-close-feedback{font-size:.82rem;color:var(--muted,#a8adbd);margin:.5rem 0 0}
+
+
+/* MOVIES visual refresh — premium electric-blue cinema with warm orange actions */
+:root {
+  --bg: #061525;
+  --surface: #0a2035;
+  --panel: #0d2942;
+  --border: #1b4260;
+  --border-strong: #2a5c7e;
+  --text: #f4f9ff;
+  --soft: #c8dced;
+  --muted: #91abc1;
+  --accent: #ff702e;
+  --accent-hover: #e95b1c;
+  --accent-fg: #55c4ff;
+  --accent-ring: #ff702e55;
+  --r-sm: 7px;
+  --r-md: 13px;
+  --r-lg: 18px;
+  --shadow: 0 18px 50px #00101f88;
+}
+body {
+  background:
+    radial-gradient(ellipse at 82% 4%, #0875b526 0, transparent 34rem),
+    linear-gradient(180deg, #061525 0%, #071a2b 52%, #061525 100%);
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 76px;
+  border-bottom: 1px solid #55bfff24;
+  background: #061525ed;
+  backdrop-filter: blur(18px);
+}
+.brand span { color: var(--accent); }
+.main-nav a:hover, .main-nav a.active { color: #fff; }
+.button {
+  border-radius: 7px;
+  background: linear-gradient(135deg, #ff813b, #f05b20);
+  box-shadow: 0 8px 24px #f05b2026;
+}
+.button:hover { background: linear-gradient(135deg, #ff9255, #f46b2d); }
+.button-outline { border-color: #3b7195; background: #0c2940; box-shadow: none; }
+.button-outline:hover { border-color: #55c4ff; background: #123b59; }
+.button-light { background: #e8f6ff; color: #09243a; }
+.button-light:hover { background: #fff; }
+.text-link:hover { color: #ff9a66; }
+.eyebrow { color: #55c4ff; letter-spacing: .16em; }
+.hero-home {
+  max-width: none;
+  min-height: 650px;
+  padding-top: 105px;
+  padding-bottom: 105px;
+  background:
+    linear-gradient(105deg, #061525 0%, #08233a 54%, #07365a 100%);
+}
+.hero-home::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: .26;
+  background-image: linear-gradient(#55c4ff12 1px, transparent 1px), linear-gradient(90deg, #55c4ff12 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: linear-gradient(90deg, transparent, #000 55%, #000);
+}
+.hero h1 span, .page-hero h1 span, .section-heading h2 span,
+.community-banner h2 span, .stage-message h2 span { color: #55c4ff; }
+.hero-description { color: #b4c9da; }
+.hero-note { color: #b4c9da; }
+.status-dot { background: #ff7938; box-shadow: 0 0 13px #ff793899; }
+.visual-glow { background: #087fc766; filter: blur(70px); }
+.cinema-screen {
+  border: 1px solid #5cc9ff88;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #0a4168, #061a2c 72%);
+  box-shadow: 0 30px 80px #00101f99, 0 0 45px #168bd933;
+}
+.screen-horizon { background: linear-gradient(180deg, #0e5682, #071b2d); }
+.screen-play { background: linear-gradient(135deg, #ff843f, #ec5d22); border: 0; box-shadow: 0 10px 35px #f46a2c66; }
+.screen-caption { color: #eaf7ff; }
+.viewer-stack span { border-color: #08233a; background: #145078; }
+.viewer-stack span:nth-child(2) { background: #087eb5; }
+.viewer-stack span:nth-child(3) { background: #f06b2b; }
+.visual-caption { color: #a9c4d8; }
+.trust-strip { background: #0a2034; border-color: #1b4260; }
+.strip-icon, .note-icon { color: #ff884c; }
+.section { position: relative; }
+.panel, .step-card, .room-sidebar, .studio-panel, .profile-bio-panel,
+.profile-content, .profile-shortcut, .studio-metric {
+  border-color: #1b4260;
+  background: linear-gradient(145deg, #0d2942, #091f33);
+  box-shadow: 0 12px 35px #00101f30;
+}
+.empty-art, .step-symbol, .empty-reel {
+  border-color: #2875a2;
+  background: linear-gradient(145deg, #10527b, #0b2d48);
+  color: #8edbff;
+}
+.step-card h3, .library-empty h3, .catalog-empty h3 { color: #f3f9ff; }
+.community-banner {
+  border-color: #24628b;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #0a2944, #0a4770);
+  box-shadow: 0 20px 60px #00101f55;
+}
+.banner-orbit { border-color: #64caff38; }
+.page-hero {
+  background: linear-gradient(110deg, #071a2b, #0b3555);
+}
+.page-hero > p:not(.eyebrow), .section-intro { color: #abc2d5; }
+.search-field, .filter-chip, .catalog-tools input, .catalog-tools select,
+.film-metadata-form input, .film-metadata-form select, .film-metadata-form textarea {
+  border-color: #24506f;
+  background: #092239;
+  color: #f2f8ff;
+}
+.filter-chip:hover, .filter-chip.active {
+  border-color: #ff7938;
+  background: #ff79381c;
+  color: #fff;
+}
+.public-film-card, .film-card, .studio-catalog-item {
+  border-color: #1c4b6d;
+  background: linear-gradient(145deg, #0e2c47, #081e32);
+  box-shadow: 0 14px 38px #00101f55;
+}
+.public-film-card img, .film-poster-placeholder img { border-radius: 12px; }
+.catalog-empty { border-color: #1b4260; background: #0a2035; }
+.catalog-status { color: #9db7cc; }
+.video-stage {
+  border-color: #245579;
+  background: radial-gradient(ellipse at center, #10466b, #061a2b 70%);
+  box-shadow: 0 18px 55px #00101f66;
+}
+.stage-play { background: linear-gradient(135deg, #ff843f, #ec5d22); }
+.room-sidebar { background: #0a2035; }
+.room-detail { border-color: #1b4260; }
+.chat-input input { border-color: #24506f; background: #061a2b; }
+.room-state { border-color: #2a5c7e; background: #0b2942; }
+.info-dialog, .profile-edit-dialog {
+  border-color: #2a668d;
+  background: #0b2942;
+}
+.studio-warning, .studio-check-results, .studio-ai-status {
+  border-color: #2a668d;
+  background: #0b2942;
+}
+.upload-dropzone { border-color: #2a668d; background: #0b2942; }
+.upload-dropzone:hover { border-color: #55c4ff; background: #103a58; }
+.site-footer { border-color: #1b4260; background: #061525; }
+.profile-tab.active, .profile-tab[aria-selected="true"] {
+  border-color: #ff7938;
+  color: #ff9a66;
+}
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline-color: #65cfff;
+}
+@media (max-width: 760px) {
+  .hero-home { background: linear-gradient(160deg, #061525, #0a3150 85%); }
+  .hero-home::before { opacity: .16; }
+  .site-header { background: #061525f2; }
+}
