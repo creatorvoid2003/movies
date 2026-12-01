@@ -73,4 +73,37 @@
       }
     });
   });
+
+  // Gentle poster depth follows the pointer on devices that support hover.
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll(".public-film-card, .film-card").forEach(card => {
+      card.addEventListener("pointermove", event => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty("--art-x", (x * 7).toFixed(2) + "px");
+        card.style.setProperty("--art-y", (y * 7).toFixed(2) + "px");
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--art-x", "0px");
+        card.style.setProperty("--art-y", "0px");
+      });
+    });
+  }
+
+  // Slow the hero glow slightly behind the page scroll for a layered feel.
+  const heroGlow = document.querySelector(".hero-visual .visual-glow");
+  if (heroGlow) {
+    let glowTicking = false;
+    window.addEventListener("scroll", () => {
+      if (glowTicking) return;
+      glowTicking = true;
+      window.requestAnimationFrame(() => {
+        heroGlow.style.setProperty("--glow-offset",
+          Math.min(window.scrollY * 0.11, 52).toFixed(1) + "px");
+        glowTicking = false;
+      });
+    }, { passive: true });
+  }
+
 })();
