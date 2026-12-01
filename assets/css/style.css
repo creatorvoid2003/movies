@@ -1644,3 +1644,22 @@ html { scroll-behavior: smooth; }
   }
   .scroll-progress { display: none; }
 }
+
+
+/* Extra cinematic depth and page entrance */
+.motion-ready body { animation: page-enter 520ms ease both; }
+.visual-glow { translate: 0 var(--glow-offset, 0px); }
+.public-film-card img, .film-card img {
+  transform: translate3d(var(--art-x, 0px), var(--art-y, 0px), 0);
+}
+.public-film-card:hover img, .film-card:hover img {
+  transform: translate3d(var(--art-x, 0px), var(--art-y, 0px), 0) scale(1.045);
+}
+@keyframes page-enter {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready body { animation: none; }
+  .visual-glow { translate: none; }
+}
