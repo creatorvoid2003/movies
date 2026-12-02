@@ -595,7 +595,16 @@ window.MOVIES_ROOM_BACKEND = true;
     try {
       const { error } = await client.from("room_messages").insert({room_id:roomId,sender_id:currentUser.id,message});
       if (error) {
-        if (/row-level security|can_send_room_message/i.test(error.message || "")) throw new Error("You are muted or blocked from chatting in this room.");
+        const reason = error.message || "";
+        if (/muted, blocked|not an active member|row-level security|can_send_room_message/i.test(reason)) {
+          throw new Error("Chat is unavailable for your account in this room.");
+        }
+        if (/wait a moment/i.test(reason)) {
+          throw new Error("Please wait a moment before sending another message.");
+        }
+        if (/300 characters|cannot be empty/i.test(reason)) {
+          throw new Error("Messages must contain 1–300 characters.");
+        }
         throw error;
       }
       lastSentAt = Date.now();
