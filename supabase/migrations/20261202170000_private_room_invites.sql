@@ -203,3 +203,133 @@ $function$;
 revoke all on function public.touch_private_room_membership(uuid) from public;
 revoke all on function public.touch_private_room_membership(uuid) from anon;
 grant execute on function public.touch_private_room_membership(uuid) to authenticated;
+
+
+-- Keep privileged implementations outside the exposed public API schema.
+-- Public RPC wrappers are invoker functions; the private implementations
+-- validate auth.uid() and perform only the intended membership operations.
+
+create or replace function private.join_private_room_impl(p_invite_code text)
+returns table(joined_room_id uuid, joined_film_id uuid)
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_room_id uuid;
+  v_film_id uuid;
+  v_room_limit integer;
+  v_active_count integer;
+  v_hash text;
+begin
+  if v_user_id is null then
+    raise exception 'Sign in or enter as a guest before joining a private room.';
+  end if;
+  if p_invite_code is null or pg_catalog.length(pg_catalog.btrim(p_invite_code)) < 32
+     or pg_catalog.length(pg_catalog.btrim(p_invite_code)) > 128 then
+    raise exception 'That private-room invitation is invalid.';
+  end if;
+  v_hash := pg_catalog.encode(
+    extensions.digest(pg_catalog.convert_to(pg_catalog.btrim(p_invite_code), 'UTF8'), 'sha256'),
+    'hex'
+  );
+  select r.id, r.film_id, r.max_members
+    into v_room_id, v_film_id, v_room_limit
+  from public.rooms r
+  where r.visibility = 'private' and r.status = 'open' and r.invite_code_hash = v_hash
+  for update;
+  if v_room_id is null then
+    raise exception 'That private-room invitation is invalid or the room has closed.';
+  end if;
+  if exists (
+    select 1 from public.room_moderation m
+    where m.room_id = v_room_id and m.user_id = v_user_id
+      and m.action = 'block' and m.expires_at > pg_catalog.now()
+  ) then
+    raise exception 'You are temporarily blocked from this room.';
+  end if;
+  delete from public.room_members rm
+  where rm.room_id = v_room_id and rm.member_role = 'viewer'
+    and rm.last_seen_at < pg_catalog.now() - interval '90 seconds';
+  if exists (
+    select 1 from public.room_members rm
+    where rm.room_id = v_room_id and rm.user_id = v_user_id
+  ) then
+    update public.room_members rm set last_seen_at = pg_catalog.now()
+    where rm.room_id = v_room_id and rm.user_id = v_user_id;
+    return query select v_room_id, v_film_id;
+    return;
+  end if;
+  select pg_catalog.count(*)::integer into v_active_count
+  from public.room_members rm
+  where rm.room_id = v_room_id
+    and (rm.member_role = 'host' or rm.last_seen_at >= pg_catalog.now() - interval '90 seconds');
+  if v_active_count >= v_room_limit then
+    raise exception 'This private room is full.';
+  end if;
+  perform pg_catalog.set_config('movies.private_room_join', v_room_id::text, true);
+  insert into public.room_members(room_id, user_id, member_role)
+  values (v_room_id, v_user_id, 'viewer');
+  perform pg_catalog.set_config('movies.private_room_join', '', true);
+  return query select v_room_id, v_film_id;
+end;
+$function$;
+
+create or replace function public.join_private_room(p_invite_code text)
+returns table(joined_room_id uuid, joined_film_id uuid)
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select * from private.join_private_room_impl(p_invite_code);
+$function$;
+
+create or replace function private.touch_private_room_membership_impl(target_room_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  active_count integer;
+begin
+  if (select auth.uid()) is null then raise exception 'A guest session is required.'; end if;
+  perform 1 from public.rooms r
+  where r.id = target_room_id and r.visibility = 'private' and r.status = 'open'
+  for update;
+  if not found then raise exception 'This private room is unavailable or closed.'; end if;
+  update public.room_members rm set last_seen_at = pg_catalog.now()
+  where rm.room_id = target_room_id and rm.user_id = (select auth.uid());
+  if not found then raise exception 'You are not a member of this private room.'; end if;
+  delete from public.room_members rm
+  where rm.room_id = target_room_id and rm.member_role = 'viewer'
+    and rm.user_id <> (select auth.uid())
+    and rm.last_seen_at < pg_catalog.now() - interval '90 seconds';
+  select pg_catalog.count(*)::integer into active_count
+  from public.room_members rm
+  where rm.room_id = target_room_id
+    and (rm.member_role = 'host' or rm.last_seen_at >= pg_catalog.now() - interval '90 seconds');
+  return active_count;
+end;
+$function$;
+
+create or replace function public.touch_private_room_membership(target_room_id uuid)
+returns integer
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.touch_private_room_membership_impl(target_room_id);
+$function$;
+
+grant usage on schema private to authenticated;
+revoke all on function private.join_private_room_impl(text) from public, anon;
+grant execute on function private.join_private_room_impl(text) to authenticated;
+revoke all on function private.touch_private_room_membership_impl(uuid) from public, anon;
+grant execute on function private.touch_private_room_membership_impl(uuid) to authenticated;
+revoke all on function public.join_private_room(text) from public, anon;
+grant execute on function public.join_private_room(text) to authenticated;
+revoke all on function public.touch_private_room_membership(uuid) from public, anon;
+grant execute on function public.touch_private_room_membership(uuid) to authenticated;
+revoke all on function public.enforce_public_room_capacity() from public, anon, authenticated;
