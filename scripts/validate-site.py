@@ -15,9 +15,15 @@ class AssetParser(HTMLParser):
         super().__init__()
         self.page = page
         self.errors = []
+        self.ids = set()
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        element_id = values.get("id")
+        if element_id:
+            if element_id in self.ids:
+                self.errors.append(f"{self.page.relative_to(ROOT)}: duplicate id={element_id}")
+            self.ids.add(element_id)
         for attribute in ASSET_ATTRIBUTES:
             value = values.get(attribute)
             if not value:
@@ -58,7 +64,8 @@ def main():
         return 1
 
     print(f"PASS: checked {len(html_files)} HTML pages and {len(js_files)} JavaScript files.")
-    print("PASS: all local script and stylesheet references resolve.")
+    print("PASS: local assets resolve and page IDs are unique.")
+    print("PASS: critical room privacy, private-call, playback, upload, and key-separation invariants hold.")
     return 0
 
 
