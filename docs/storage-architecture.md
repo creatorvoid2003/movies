@@ -1,25 +1,26 @@
 # Cloud storage architecture decision
 
-**Status:** Multi-provider design approved; Google Drive and OneDrive are the first planned integrations. No accounts connected yet.  
-**Date checked:** 2026-11-24  
-**Project constraint:** Zero budget, Android-first, authorized films only
+**Status:** Supabase Storage is the active first-stage provider. Google Drive and Microsoft OneDrive are future integrations only; no external provider accounts are connected.  
+**Date checked:** 2026-12-02  
+**Project constraint:** Zero budget, Android-first, authorized films only.
 
+## Current implementation status — 2026-12-02
 
-## Current implementation status — 2026-11-24
+The Movies project is connected to Supabase project `whyguixombtnvfullffz`. Current verified configuration and implementation:
 
-The Movies project is connected to Supabase project `whyguixombtnvfullffz`. The following first-stage storage implementation is now configured:
+- Private buckets: `film-videos`, `film-posters`, and `profile-avatars`; all are non-public.
+- Video bucket limit: 50 MiB per file; accepted MIME types are MP4, WebM, Ogg video, and QuickTime/MOV.
+- Poster and avatar bucket limits: 2 MiB per file; accepted types are JPEG, PNG, and WebP.
+- Storage RLS policies restrict film uploads and reads to administrators in their own user-ID folder; profile avatars are scoped to each user's own folder.
+- Studio saves film draft metadata to the database, then uploads video bytes separately with progress reporting and resumable TUS uploads for files above 6 MiB.
+- Studio can upload private posters, publish/unpublish film records, and remove stored objects when a draft is deleted.
+- Published catalogue playback is issued through the `get-film-playback` Edge Function, which checks publication status before creating a six-hour signed URL. Poster access is issued through `get-film-poster`.
+- Private rooms support host-controlled synchronized playback for their selected published film. Public rooms are chat-only and do not have movie playback.
+- Both playback Edge Functions are deployed and currently report ACTIVE. Their runtime behavior still needs an end-to-end browser test.
 
-- Private bucket: `film-videos` (public access disabled).
-- Per-file maximum: 50 MiB, the current Supabase Free-plan maximum upload size.
-- Accepted MIME types: MP4, WebM, Ogg video and QuickTime/MOV.
-- Storage policies: authenticated administrators only, with each object restricted to a folder named for that administrator's auth user ID.
-- Draft metadata fields: `storage_path`, `upload_status`, and `uploaded_at`.
-- Studio upload flow: resumable TUS upload with progress reporting; video bytes are stored separately from draft metadata.
-- Public playback/publishing: not enabled. Uploaded objects remain private and this implementation does not provide a public playback URL.
+The configured video bucket ceiling is 50 MiB, not an unlimited upload service. The Supabase Free project has limited total storage and bandwidth; the current bucket configuration does not remove those quotas. Check current project usage before uploading more films. Never introduce paid storage, paid streaming, or overage billing without the owner's explicit approval.
 
-The Supabase Free project also has a limited total storage allowance (currently 1 GB) and bandwidth/egress allowances. A 50 MiB per-file ceiling does not mean the project can store unlimited films. Monitor actual project usage in Supabase and stop uploads before reaching the project quota. The upload feature must be tested with a small, authorized video before relying on it.
-
-This is a first-stage private upload implementation, not the final multi-provider architecture described below. Google Drive and OneDrive remain future integrations and are not connected.
+Google Drive and OneDrive remain future integrations. No OAuth apps, provider accounts, tokens, or provider playback routes are connected.
 
 ## 1. Decision summary
 
