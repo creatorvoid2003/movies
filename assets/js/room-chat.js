@@ -91,7 +91,13 @@ window.MOVIES_ROOM_BACKEND = true;
 
   const directory = $("public-room-list");
   if (directory) {
+    let directoryBusy = false;
     const renderPublicRooms = async () => {
+      if (directoryBusy) return;
+      directoryBusy = true;
+      const refreshButton = $("refresh-public-rooms");
+      if (refreshButton) refreshButton.disabled = true;
+      directory.setAttribute("aria-busy", "true");
       directory.textContent = "Loading public rooms…";
       try {
         await getUser();
@@ -100,9 +106,13 @@ window.MOVIES_ROOM_BACKEND = true;
           .eq("visibility", "public").eq("status", "open")
           .order("created_at", { ascending: false }).limit(30);
         if (error) throw error;
+        const { data: counts, error: countError } = await client.rpc("get_public_room_counts");
+        const countByRoom = new Map();
+        if (!countError) (counts || []).forEach((item) => countByRoom.set(item.room_id, Number(item.active_members) || 0));
         directory.replaceChildren();
         if (!data?.length) {
           const empty = document.createElement("p");
+          empty.className = "room-directory-empty";
           empty.textContent = "There are no open rooms right now. Create one and invite others.";
           directory.append(empty);
           return;
@@ -111,24 +121,71 @@ window.MOVIES_ROOM_BACKEND = true;
           const card = document.createElement("article");
           card.className = "public-room-card";
           const details = document.createElement("div");
+          details.className = "public-room-card-details";
           const title = document.createElement("h3");
           title.textContent = room.name || "Movie night";
+          const activeCount = countByRoom.has(room.id) ? countByRoom.get(room.id) : null;
+          const maxMembers = Number(room.max_members) || 20;
+          const isFull = activeCount !== null && activeCount >= maxMembers;
           const meta = document.createElement("p");
-          meta.textContent = "Public room · up to " + room.max_members + " people";
+          meta.className = "room-capacity-copy";
+          meta.textContent = activeCount === null
+            ? "Capacity status unavailable · up to " + maxMembers + " people"
+            : activeCount + " of " + maxMembers + " people · " + (isFull ? "Room full" : (maxMembers - activeCount) + " spaces left");
           details.append(title, meta);
-          const join = document.createElement("a");
-          join.className = "button button-small";
-          join.href = "watch.html?room=" + encodeURIComponent(room.id) + (room.film_id ? "&film=" + encodeURIComponent(room.film_id) : "");
-          join.textContent = "Join room →";
-          card.append(details, join);
+          if (activeCount !== null) {
+            const meter = document.createElement("div");
+            meter.className = "room-capacity-track";
+            meter.setAttribute("role", "progressbar");
+            meter.setAttribute("aria-label", "Room capacity");
+            meter.setAttribute("aria-valuemin", "0");
+            meter.setAttribute("aria-valuemax", String(maxMembers));
+            meter.setAttribute("aria-valuenow", String(Math.min(activeCount, maxMembers)));
+            const fill = document.createElement("span");
+            fill.className = "room-capacity-fill" + (isFull ? " is-full" : "");
+            fill.style.width = Math.min(100, Math.round((activeCount / maxMembers) * 100)) + "%";
+            meter.append(fill);
+            details.append(meter);
+          }
+          const action = document.createElement("div");
+          action.className = "room-card-action";
+          if (isFull) {
+            const full = document.createElement("span");
+            full.className = "room-full-label";
+            full.textContent = "Room full";
+            action.append(full);
+          } else {
+            const join = document.createElement("a");
+            join.className = "button button-small";
+            join.href = "watch.html?room=" + encodeURIComponent(room.id) + (room.film_id ? "&film=" + encodeURIComponent(room.film_id) : "");
+            join.textContent = "Join room →";
+            action.append(join);
+          }
+          card.append(details, action);
           directory.append(card);
         });
+        if (countError) {
+          const note = document.createElement("p");
+          note.className = "room-directory-note";
+          note.textContent = "Live capacity is temporarily unavailable. The room will still check space when you join.";
+          directory.append(note);
+        }
       } catch (error) {
         directory.textContent = error.message || "Could not load public rooms.";
+      } finally {
+        directoryBusy = false;
+        directory.removeAttribute("aria-busy");
+        if (refreshButton) refreshButton.disabled = false;
       }
     };
     renderPublicRooms();
     $("refresh-public-rooms")?.addEventListener("click", renderPublicRooms);
+    window.setInterval(() => {
+      if (document.visibilityState === "visible") renderPublicRooms();
+    }, 25000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") renderPublicRooms();
+    });
   }
 
   const params = new URLSearchParams(window.location.search);
