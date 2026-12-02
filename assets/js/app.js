@@ -548,12 +548,19 @@ if (roomChatForm && roomChatInput) {
 const requestedDraftId = new URLSearchParams(window.location.search).get("draft");
 let isCloudPlayback = false;
 const requestedPublishedFilmId = new URLSearchParams(window.location.search).get("film");
+const setRoomMediaStatus = (label, state = "info") => {
+  const status = document.getElementById("room-media-status");
+  const text = document.getElementById("room-media-label");
+  if (text) text.textContent = label;
+  if (status) status.dataset.state = state;
+};
 const loadPublishedFilmPlayback = async () => {
   if (!requestedPublishedFilmId || !cinemaVideo) return;
   const feedback = document.getElementById("cinema-player-feedback");
   const state = document.getElementById("watch-film-state");
   const setMessage = (message) => { if (feedback) feedback.textContent = message; };
   setMessage("Checking whether this film is published…");
+  setRoomMediaStatus("Connecting to film", "loading");
   try {
     const config = window.MOVIES_SUPABASE_CONFIG;
     if (!config?.url || !config?.publishableKey) throw new Error("The film service is not configured.");
@@ -570,10 +577,12 @@ const loadPublishedFilmPlayback = async () => {
     const title = document.getElementById("watch-film-title");
     if (title) title.textContent = result.title || "Now showing";
     if (state) state.textContent = "Public film";
+    setRoomMediaStatus("Public film stream", "success");
     setMessage("Public film ready. This secure playback link expires after 6 hours and can be renewed by reopening the film.");
   } catch (error) {
     setMessage(error.message || "Public playback could not be started.");
     if (state) state.textContent = "Film unavailable";
+    setRoomMediaStatus("Playback unavailable", "error");
   }
 };
 
@@ -584,6 +593,7 @@ const loadPrivateDraftPlayback = async () => {
   const fileName = document.getElementById("cinema-file-name");
   const setMessage = (message) => { if (feedback) feedback.textContent = message; };
   setMessage("Checking your Movies account before opening this private video…");
+  setRoomMediaStatus("Checking private access", "loading");
   try {
     const config = window.MOVIES_SUPABASE_CONFIG;
     if (!config || !window.supabase) throw new Error("The secure video service is not available. Refresh and try again.");
@@ -610,10 +620,12 @@ const loadPrivateDraftPlayback = async () => {
     const title = document.getElementById("watch-film-title");
     if (title) title.textContent = draft.title;
     if (state) state.textContent = "Private cloud preview";
+    setRoomMediaStatus("Private cloud preview", "success");
     setMessage("Opening your private cloud video. This temporary playback link expires in 6 hours; only an authorised draft owner can request a new one.");
   } catch (error) {
     setMessage(error.message || "Private playback could not be started.");
     if (state) state.textContent = "Access unavailable";
+    setRoomMediaStatus("Private access unavailable", "error");
   }
 };
 
@@ -694,6 +706,7 @@ if (cinemaVideo && cinemaFileInput) {
     cinemaVideo.load();
     cinemaFileName.textContent = file.name;
     cinemaFeedback.textContent = "Local video selected. It has not been uploaded or shared.";
+    setRoomMediaStatus("Local device preview", "info");
     isCloudPlayback = false;
     if (cinemaStageMessage) cinemaStageMessage.hidden = false;
     setPlayerEnabled(false);
@@ -709,8 +722,13 @@ if (cinemaVideo && cinemaFileInput) {
     updateProgress();
     if (cinemaStageMessage) cinemaStageMessage.hidden = true;
     const state = document.getElementById("watch-film-state");
-    if (state) state.textContent = isCloudPlayback ? "Private cloud preview" : "Local preview";
-    cinemaFeedback.textContent = isCloudPlayback ? "Private cloud video ready. Playback is being served from secure storage." : "Video ready. Playback is local to this device.";
+    if (state) state.textContent = requestedPublishedFilmId ? "Public film" : isCloudPlayback ? "Private cloud preview" : "Local preview";
+    setRoomMediaStatus(requestedPublishedFilmId ? "Public film stream" : isCloudPlayback ? "Private cloud preview" : "Local device preview", "success");
+    cinemaFeedback.textContent = requestedPublishedFilmId
+      ? "Public film ready. Secure playback is being served from the Movies library."
+      : isCloudPlayback
+        ? "Private cloud video ready. Playback is being served from secure storage."
+        : "Video ready. Playback is local to this device.";
   });
   cinemaVideo.addEventListener("timeupdate", updateProgress);
   cinemaVideo.addEventListener("durationchange", updateProgress);
@@ -722,6 +740,7 @@ if (cinemaVideo && cinemaFileInput) {
   else loadPrivateDraftPlayback();
   cinemaVideo.addEventListener("error", () => {
     cinemaFeedback.textContent = isCloudPlayback ? "The cloud video could not be played. The file may use an unsupported codec or its temporary link may have expired." : "This video could not be played by the browser. Try an MP4 or WebM file.";
+    setRoomMediaStatus("Playback unavailable", "error");
     setPlayerEnabled(false);
   });
 
