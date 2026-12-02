@@ -5,9 +5,10 @@
   const config = window.MOVIES_SUPABASE_CONFIG;
   if (!roomId || !config || !window.supabase) return;
 
-  const client = window.supabase.createClient(config.url, config.publishableKey, {
+  const client = window.moviesSupabase || window.supabase.createClient(config.url, config.publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true }
   });
+  window.moviesSupabase = client;
   const strip = document.getElementById("private-video-strip");
   const status = document.getElementById("voice-chat-status");
   const tools = document.querySelector(".private-room-tools .room-control-actions");
