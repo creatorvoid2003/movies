@@ -231,6 +231,36 @@ window.MOVIES_ROOM_BACKEND = true;
           }
         }
       }
+      channel = client
+        .channel("room-chat:" + roomId)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "room_messages",
+          filter: "room_id=eq." + roomId
+        }, async (payload) => {
+          const message = payload.new;
+          let author = message.sender_id === currentUser.id ? "You" : "Viewer";
+          if (message.sender_id !== currentUser.id) {
+            const { data: profile } = await client.from("profiles")
+              .select("display_name").eq("id", message.sender_id).maybeSingle();
+            if (profile?.display_name) author = profile.display_name;
+          }
+          appendMessage(message, author);
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setText("chat-local-note", "Live room chat connected.");
+            loadMessages().catch((error) => {
+              setText("chat-local-note", error.message || "Previous messages could not be loaded.");
+            });
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setText("chat-local-note", "Live chat connection interrupted. Reconnecting…");
+          } else if (status === "CLOSED") {
+            setText("chat-local-note", "Live chat is disconnected.");
+          }
+        });
+
       const closeRoomButton = $("close-public-room");
       const closeRoomFeedback = $("room-close-feedback");
       const disableClosedRoom = (notice) => {
