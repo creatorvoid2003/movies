@@ -600,7 +600,7 @@ const loadPrivateDraftPlayback = async () => {
   try {
     const config = window.MOVIES_SUPABASE_CONFIG;
     if (!config || !window.supabase) throw new Error("The secure video service is not available. Refresh and try again.");
-    const client = window.supabase.createClient(config.url, config.publishableKey, {
+    const client = window.moviesSupabase || window.supabase.createClient(config.url, config.publishableKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
     const { data: userData, error: authError } = await client.auth.getUser();
@@ -720,6 +720,7 @@ if (cinemaVideo && cinemaFileInput) {
     const title = document.getElementById("watch-film-title");
     if (title) title.textContent = file.name.replace(/\.[^.]+$/, "");
   });
+  window.moviesSupabase = client;
 
   cinemaVideo.addEventListener("loadedmetadata", () => {
     setPlayerEnabled(true);
