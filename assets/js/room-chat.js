@@ -465,6 +465,26 @@ window.MOVIES_ROOM_BACKEND = true;
         document.body.classList.add("public-room-mode");
         document.querySelector(".private-room-tools")?.setAttribute("hidden", "");
         $("private-video-strip")?.setAttribute("hidden", "");
+        document.querySelector(".cinema-player")?.setAttribute("hidden", "");
+        const publicVideo = $("cinema-video");
+        if (publicVideo) {
+          publicVideo.pause();
+          publicVideo.removeAttribute("src");
+          publicVideo.load();
+        }
+        const stageMessage = $("stage-message");
+        if (stageMessage) {
+          stageMessage.hidden = false;
+          const eyebrow = stageMessage.querySelector(".eyebrow");
+          const playMark = stageMessage.querySelector(".stage-play");
+          const heading = stageMessage.querySelector("h2");
+          const description = stageMessage.querySelector("p:last-child");
+          if (eyebrow) eyebrow.textContent = "PUBLIC ROOM";
+          if (playMark) playMark.hidden = true;
+          if (heading) heading.textContent = "Live room chat";
+          if (description) description.textContent = "Movie playback is disabled in public rooms. Use a private room for movie viewing.";
+        }
+        setText("room-media-label", "Public room chat");
         if (room.host_id !== currentUser.id) {
           const { data: existingMembership, error: membershipReadError } = await client.from("room_members")
             .select("room_id").eq("room_id", roomId).eq("user_id", currentUser.id).maybeSingle();
