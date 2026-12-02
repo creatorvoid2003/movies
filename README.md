@@ -562,3 +562,13 @@ The owner approved a multi-provider storage design:
 - A second duplicate was found in the old shared script: the mini-screen toggle was also registered in both `app.js` and `local-media.js`.
 - Removed the obsolete mini-screen listener from `app.js`; `local-media.js` now exclusively owns camera, microphone, and mini-screen controls in the viewing room.
 - Updated the script cache version and strengthened CI to prevent these duplicate handlers from returning.
+
+
+### 2026-12-02 — Studio upload preflight hardening
+
+- Rejects empty or unreadable video files before starting a cloud upload.
+- Validates that the configured Supabase project endpoint is HTTPS and uses the expected Supabase hostname before deriving the resumable storage endpoint.
+- Keeps the existing 50 MiB cap and bounded TUS retry schedule; no storage-limit bypass or paid dependency was added.
+- Expanded CI checks to protect the new upload preflight and retry safeguards.
+
+**Verification:** GitHub Actions validates JavaScript syntax and the new source safeguards. Real upload/recovery and Android browser behavior still require a live device test.
