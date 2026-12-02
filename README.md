@@ -257,9 +257,15 @@ A successful GitHub Pages workflow proves deployment and static checks only. It 
 
 ## 11. Recommended next task
 
-The owner approved a multi-provider storage architecture starting with Google Drive and Microsoft OneDrive. The detailed design, OAuth security, storage adapter interface, playback constraints, and implementation gates are documented in `docs/storage-architecture.md`.
+Finish the core release gates before adding optional integrations:
 
-No provider account is connected yet. Next, implement the trusted backend foundation and secure OAuth connection flow, beginning with Google Drive and then reusing the same adapter design for OneDrive. Do not expose the Studio page as a real admin area until authentication, server-side role checks, and encrypted token storage exist. Test playback with two devices and verify provider terms before public multi-viewer use.
+1. Test private synchronized playback with the host and one viewer on separate devices.
+2. Test the private call with two devices, then on different networks; document where STUN-only connections fail.
+3. Confirm Anonymous Sign-Ins is enabled and test public room joining and capacity enforcement.
+4. Test Studio upload, publish/unpublish, poster display, and signed playback on a second signed-out device.
+5. Complete Android and desktop visual checks and enable Supabase leaked-password protection.
+
+Google Drive and OneDrive remain future integrations described in `docs/storage-architecture.md`. Do not start OAuth/provider work until the core cinema flows are stable and the zero-budget constraints and account eligibility have been reviewed.
 
 ## 12. Definition of success
 
