@@ -45,6 +45,15 @@ window.MOVIES_ROOM_BACKEND = true;
     const feedback = $("create-room-feedback");
     const openLink = $("open-created-room");
     const copyButton = $("copy-created-code");
+    const accessSelect = $("new-room-access");
+    const filmLabel = filmSelect?.closest("label");
+    const syncFilmField = () => {
+      const privateRoom = accessSelect?.value === "private";
+      if (filmLabel) filmLabel.hidden = !privateRoom;
+      if (!privateRoom && filmSelect) filmSelect.value = "";
+    };
+    accessSelect?.addEventListener("change", syncFilmField);
+    syncFilmField();
     let latestInvite = "";
     const loadFilms = async () => {
       const { data, error } = await client.from("films").select("id,title").eq("published", true).order("title");
@@ -63,9 +72,9 @@ window.MOVIES_ROOM_BACKEND = true;
         const user = await getUser();
         const name = $("new-room-name").value.trim();
         if (name.length < 2) throw new Error("Enter a room name with at least 2 characters.");
-        const filmId = filmSelect.value || null;
         const maxMembers = Number($("new-room-limit")?.value || 20);
         const visibility = $("new-room-access")?.value === "private" ? "private" : "public";
+        const filmId = visibility === "private" ? (filmSelect.value || null) : null;
         const inviteCode = visibility === "private" ? makeInviteCode() : "";
         const roomPayload = { host_id: user.id, name, visibility, film_id: filmId, max_members: maxMembers };
         if (inviteCode) roomPayload.invite_code_hash = await hashInviteCode(inviteCode);
