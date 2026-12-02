@@ -128,7 +128,8 @@ Keep this structure unless a clear need justifies a small, organized extension. 
 - [x] First WebRTC private-call implementation, with a four-device limit and listen-only joining.
 - [x] Private-room host-controlled playback synchronization code using `room_playback_state`.
 - [x] Public rooms are chat-only. Their movie player and private camera/microphone controls are hidden and public rooms are created without a linked film.
-- [x] GitHub Actions validation for JavaScript syntax and local script/stylesheet references before Pages deployment.
+- [x] GitHub Actions validation for JavaScript syntax, local script/stylesheet references, duplicate HTML IDs, and key privacy/security invariants before Pages deployment.
+- [x] Shared Supabase browser client reused across the viewing-room chat, navigation, private call, and private playback modules to avoid duplicate Auth clients.
 - [x] Supabase migrations for room security, private Realtime access, chat moderation, function permissions, RLS policy consolidation, and foreign-key indexes.
 
 ### Important verification boundaries
@@ -158,7 +159,7 @@ The following are implemented in code or configured in the backend, but are **no
 - Public film browsing uses a separate `anon` read policy that does not call admin helper functions. The `anon` role has been stripped of table privileges everywhere else; guests use the `authenticated` role after anonymous Auth sign-in.
 - The `user_roles` table intentionally has RLS enabled with no client-facing policies; role checks use a restricted helper.
 - Remaining SECURITY DEFINER helpers are used intentionally for RLS checks, room counts, and membership heartbeat cleanup. They must remain narrowly scoped and tested.
-- Supabase's leaked-password protection is currently disabled and should be enabled in the Auth security settings before a wider release.
+- Supabase's leaked-password protection is disabled. Current Supabase documentation says this feature is available on Pro and above, so it is not an actionable setting on this zero-budget Free project. Do not upgrade just to clear the advisor warning; keep the app's minimum password length and email confirmation, and revisit only if the plan changes.
 
 ## 6. Current architecture
 
@@ -522,3 +523,15 @@ The owner approved a multi-provider storage design:
 - [ ] Poster cloud storage, byte-range/CDN performance, and room-synchronized playback are not included in this milestone.
 
 **Publishing reminder:** Only publish films you own or have permission to distribute. Signed URLs expire after 6 hours; reopening the film requests a fresh link. Supabase Free storage and bandwidth are limited, so this is not unlimited streaming.
+
+
+### 2026-12-02 — Viewing-room reliability and release checks
+
+- Reused one Supabase browser client across room navigation, chat, private calling, and private playback to avoid multiple Auth clients competing over the same browser session.
+- Corrected the microphone status message so it accurately explains that audio is shared with private-call members only while the user is in a private call.
+- Expanded the Pages workflow validator to check unique HTML IDs and critical privacy boundaries: public rooms remain chat-only, private call/playback code checks private membership, the private call uses a private Realtime channel, the upload limit remains 50 MiB, and privileged service-role secrets stay out of browser JavaScript.
+- Verified the database's anon role has SELECT only on published films and no table write access; anonymous Auth users still use the authenticated role.
+- Confirmed the video and poster buckets are private and their configured size/type limits match the frontend.
+- Confirmed the Supabase project is healthy and the current database contains one regular user and zero anonymous users. Public guest joining therefore remains untested until Anonymous Sign-Ins is enabled in Auth settings.
+- Supabase Security Advisor still reports the intentional authenticated SECURITY DEFINER helpers used by RLS, room counts, and heartbeat cleanup; their definitions use an empty search path and validate the current user's identity. The user_roles table intentionally has no client-facing policies.
+- Cross-device playback, WebRTC calling, guest joining, and signed-out Studio playback remain real-device release gates. STUN-only calling cannot guarantee connectivity on every network.
