@@ -146,6 +146,8 @@
 
       isHost = room.host_id === user.id;
       lockRoomSourceControls();
+      video.addEventListener("loadedmetadata", lockRoomSourceControls);
+      video.addEventListener("canplay", lockRoomSourceControls);
       if (isHost) {
         message("You control the shared film. Play, pause, or seek to synchronize everyone in this private room.");
         video.addEventListener("play", () => persistHostState(true));
