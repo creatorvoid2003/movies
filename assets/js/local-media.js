@@ -19,6 +19,7 @@
   if (window.MOVIES_LOCAL_MEDIA_INITIALIZED) return;
   window.MOVIES_LOCAL_MEDIA_INITIALIZED = true;
   let stream = new MediaStream();
+  window.MOVIES_LOCAL_MEDIA_STREAM = stream;
   let cameraBusy = false;
   let microphoneBusy = false;
 
@@ -63,6 +64,7 @@
       if (existing.length) {
         existing.forEach((track) => { track.stop(); stream.removeTrack(track); });
         update();
+        window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
         showStatus("Camera is off. Local preview only; nothing is being sent to other people.");
       } else {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera access is not supported by this browser.");
@@ -72,6 +74,7 @@
           track.addEventListener("ended", update, { once: true });
         });
         update();
+        window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
         showStatus("Camera preview is active on this device only. It is not being shared with room members.");
       }
     } catch (error) {
@@ -91,6 +94,7 @@
       if (existing.length) {
         existing.forEach((track) => { track.stop(); stream.removeTrack(track); });
         update();
+        window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
         showStatus("Microphone is off. Local preview only; no audio is being sent to other people.");
       } else {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone access is not supported by this browser.");
@@ -100,6 +104,7 @@
           track.addEventListener("ended", update, { once: true });
         });
         update();
+        window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
         showStatus("Microphone is active on this device only. It is not being shared with room members.");
       }
     } catch (error) {
@@ -121,6 +126,7 @@
 
   window.addEventListener("pagehide", () => {
     stream.getTracks().forEach((track) => track.stop());
+    window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream: new MediaStream() } }));
   });
 
   update();
