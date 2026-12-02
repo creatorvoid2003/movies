@@ -79,6 +79,10 @@
       setStatus("The selected file belongs to a different draft. Save the correct draft again.");
       return;
     }
+    if (!Number.isFinite(file.size) || file.size <= 0) {
+      setStatus("The selected video is empty or its size could not be read. Choose the file again.");
+      return;
+    }
     if (file.size > MAX_BYTES) {
       setStatus("This file is larger than 50 MB. The current Free-plan project cannot accept it.");
       return;
@@ -112,8 +116,12 @@
 
       const config = window.MOVIES_SUPABASE_CONFIG;
       if (!config?.url || !config?.publishableKey) throw new Error("Storage configuration is missing.");
-      const projectHost = new URL(config.url).hostname;
-      const storageHost = projectHost.replace(".supabase.co", ".storage.supabase.co");
+      const projectUrl = new URL(config.url);
+      if (projectUrl.protocol !== "https:" || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(projectUrl.hostname)) {
+        throw new Error("The configured Supabase project URL is invalid. Refresh Studio and try again.");
+      }
+      const projectHost = projectUrl.hostname;
+      const storageHost = projectHost.replace(/\\.supabase\\.co$/i, ".storage.supabase.co");
       const objectPath = session.user.id + "/" + draftId + "/" + safeName(file.name);
       const endpoint = "https://" + storageHost + "/storage/v1/upload/resumable";
       setStatus("Uploading securely to private cloud storage…");
