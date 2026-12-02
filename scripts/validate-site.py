@@ -99,6 +99,9 @@ def main():
     require(playback, 'client.from("room_members")', "synced playback checks room membership", failures)
     require(upload, 'const MAX_BYTES = 50 * 1024 * 1024', "Studio upload ceiling is enforced", failures)
     require(upload, 'const BUCKET = "film-videos"', "Studio uploads target the private video bucket", failures)
+    require(upload, "file.size <= 0", "empty video files are rejected", failures)
+    require(upload, 'projectUrl.protocol !== "https:"', "Studio upload endpoint requires HTTPS", failures)
+    require(upload, 'retryDelays: [0, 3000, 5000, 10000, 20000]', "resumable uploads use bounded retry delays", failures)
     require(config, "publishableKey", "browser config uses a publishable key", failures)
     if "service_role" in config.lower():
         failures.append("A service-role key or marker must never appear in browser configuration.")
@@ -113,6 +116,7 @@ def main():
     print("PASS: local HTML, CSS, and JavaScript references resolve; page IDs are unique.")
     print("PASS: private-room signalling, membership checks, public playback separation, and upload limit were verified.")
     print("PASS: browser configuration contains no service-role secret marker.")
+    print("PASS: Studio upload preflight, HTTPS endpoint, and bounded resumable retries were verified.")
     return 0
 
 
