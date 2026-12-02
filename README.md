@@ -535,3 +535,15 @@ The owner approved a multi-provider storage design:
 - Confirmed the Supabase project is healthy and the current database contains one regular user and zero anonymous users. Public guest joining therefore remains untested until Anonymous Sign-Ins is enabled in Auth settings.
 - Supabase Security Advisor still reports the intentional authenticated SECURITY DEFINER helpers used by RLS, room counts, and heartbeat cleanup; their definitions use an empty search path and validate the current user's identity. The user_roles table intentionally has no client-facing policies.
 - Cross-device playback, WebRTC calling, guest joining, and signed-out Studio playback remain real-device release gates. STUN-only calling cannot guarantee connectivity on every network.
+
+
+### 2026-12-02 — Release validator strengthened
+
+- Extended `scripts/validate-site.py` to validate local HTML, CSS, and JavaScript references, duplicate HTML IDs, and JavaScript syntax with Node.
+- Added explicit source checks for public-room playback separation, private room membership checks, private Realtime signalling, the 50 MiB Studio upload ceiling, and browser key separation.
+- Corrected the validator to check the actual room-access logic rather than assuming a particular implementation expression.
+- Confirmed Supabase `film-videos` and `film-posters` buckets are private; their file-size and MIME-type restrictions match the Studio UI.
+- Confirmed the `realtime.messages` policies allow private call broadcasts only for authenticated members of an open private room whose topic matches that room.
+- GitHub Actions validation and GitHub Pages deployment passed for commit `229d843fa246e574bfcafad9361f93e4807237ed`.
+
+**Still not verified:** actual two-device WebRTC calling, guest sign-in, full end-to-end uploads/playback, and Android browser behavior. The validator checks source-level safeguards; it does not replace real browser tests.
