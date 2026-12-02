@@ -1862,3 +1862,11 @@ html { scroll-behavior: smooth; }
 .room-message-report small{display:block;margin-bottom:.45rem;color:#91aabd;font-size:.66rem}
 .room-message-report .button{margin-top:.35rem}
 #refresh-room-reports:disabled{opacity:.55;cursor:wait}
+
+
+/* Local media preview controls */
+#local-preview{width:100%;height:100%;object-fit:cover;border-radius:inherit;background:#071827}
+#local-preview[hidden]{display:none!important}
+#local-avatar[hidden]{display:none!important}
+#toggle-camera:disabled,#toggle-microphone:disabled{opacity:.55;cursor:wait}
+#toggle-camera[aria-pressed="true"],#toggle-microphone[aria-pressed="true"]{border-color:#38bdf8;color:#d8f3ff}
