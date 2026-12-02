@@ -248,6 +248,28 @@ window.MOVIES_ROOM_BACKEND = true;
           }
           appendMessage(message, author);
         })
+        .on("postgres_changes", {
+          event: "INSERT", schema: "public", table: "room_members", filter: "room_id=eq." + roomId
+        }, async () => {
+          try {
+            await refreshPresence();
+            await renderParticipants();
+            setText("room-participant-feedback", "A participant joined the room.");
+          } catch (error) {
+            setText("room-participant-feedback", "Room activity changed. Refreshing participant details…");
+          }
+        })
+        .on("postgres_changes", {
+          event: "DELETE", schema: "public", table: "room_members", filter: "room_id=eq." + roomId
+        }, async () => {
+          try {
+            await refreshPresence();
+            await renderParticipants();
+            setText("room-participant-feedback", "A participant left the room.");
+          } catch (error) {
+            setText("room-participant-feedback", "Room activity changed. Refreshing participant details…");
+          }
+        })
         .subscribe((status) => {
           if (status === "SUBSCRIBED") {
             setText("chat-local-note", "Live room chat connected.");
@@ -271,6 +293,23 @@ window.MOVIES_ROOM_BACKEND = true;
         if (closeRoomButton) closeRoomButton.disabled = true;
         if (heartbeatTimer) { window.clearInterval(heartbeatTimer); heartbeatTimer = null; }
       };
+      const leaveButton = $("leave-public-room");
+      if (room.host_id !== currentUser.id && leaveButton) {
+        leaveButton.hidden = false;
+        leaveButton.addEventListener("click", async () => {
+          leaveButton.disabled = true;
+          setText("room-participant-feedback", "Leaving the room…");
+          const { error: leaveError } = await client.from("room_members")
+            .delete().eq("room_id", roomId).eq("user_id", currentUser.id).eq("member_role", "viewer");
+          if (leaveError) {
+            leaveButton.disabled = false;
+            setText("room-participant-feedback", "Could not leave the room: " + leaveError.message);
+            return;
+          }
+          setText("room-participant-feedback", "You left the room.");
+          window.location.href = "rooms.html?left=1";
+        });
+      }
       if (room.host_id === currentUser.id && closeRoomButton) {
         closeRoomButton.hidden = false;
         closeRoomButton.addEventListener("click", async () => {
