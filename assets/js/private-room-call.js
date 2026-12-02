@@ -45,6 +45,8 @@
     const video = document.createElement("video");
     video.autoplay = true;
     video.playsInline = true;
+    video.controls = true;
+    video.setAttribute("aria-label", "Remote room member camera and audio");
     video.className = "remote-preview";
     const label = document.createElement("span");
     label.className = "camera-state";
@@ -222,8 +224,21 @@
       await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("Private call channel timed out. Check private Realtime access.")), 12000);
         channel.subscribe((state) => {
-          if (state === "SUBSCRIBED") { clearTimeout(timer); resolve(); }
-          if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") { clearTimeout(timer); reject(new Error("Could not connect to the secure private call channel.")); }
+          if (state === "SUBSCRIBED") {
+            clearTimeout(timer);
+            resolve();
+            if (joined) {
+              setStatus("Private call signalling reconnected. Checking for room members…");
+              send({ kind: "hello" });
+            }
+          } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT" || state === "CLOSED") {
+            clearTimeout(timer);
+            if (joined) {
+              setStatus("Private call signalling was interrupted. Existing connections may continue; waiting for the secure channel to reconnect.");
+            } else {
+              reject(new Error("Could not connect to the secure private call channel."));
+            }
+          }
         });
       });
       joined = true;
