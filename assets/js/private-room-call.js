@@ -78,9 +78,20 @@
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
     });
-    const record = { pc, ...tile, pendingIce: [] };
+    const record = { pc, ...tile, pendingIce: [], initiate };
     peers.set(id, record);
 
+    pc.onnegotiationneeded = async () => {
+      if (!record.initiate || !joined || pc.signalingState !== "stable") return;
+      try {
+        const offer = await pc.createOffer();
+        if (pc.signalingState !== "stable") return;
+        await pc.setLocalDescription(offer);
+        await send({ to: id, kind: "offer", description: pc.localDescription });
+      } catch (error) {
+        setStatus("Could not update the private call connection: " + (error.message || "try again."));
+      }
+    };
     pc.ontrack = (event) => {
       const [stream] = event.streams;
       if (stream) {
@@ -135,6 +146,12 @@
       if (!peer.pc.remoteDescription) peer.pendingIce.push(payload.candidate);
       else {
         try { await peer.pc.addIceCandidate(payload.candidate); } catch (error) { setStatus("A network candidate could not be added."); }
+      }
+    } else if (payload.kind === "renegotiate" && peer?.initiate) {
+      if (peer.pc.signalingState === "stable") {
+        const offer = await peer.pc.createOffer();
+        await peer.pc.setLocalDescription(offer);
+        await send({ to: payload.from, kind: "offer", description: peer.pc.localDescription });
       }
     } else if (payload.kind === "bye") {
       closePeer(payload.from);
@@ -204,12 +221,27 @@
     const next = event.detail?.stream;
     if (!next || !joined) return;
     localStream = next;
-    peers.forEach(({ pc }) => {
+    peers.forEach(({ pc, initiate }, id) => {
+      const nextTracks = new Map(next.getTracks().map((track) => [track.kind, track]));
       const senders = pc.getSenders();
-      next.getTracks().forEach((track) => {
-        const sender = senders.find((item) => item.track?.kind === track.kind);
-        if (sender) sender.replaceTrack(track).catch(() => {});
-        else pc.addTrack(track, next);
+      const transceivers = pc.getTransceivers();
+      const kinds = new Set([
+        ...senders.map((sender) => sender.track?.kind).filter(Boolean),
+        ...transceivers.map((transceiver) => transceiver.receiver.track?.kind).filter(Boolean),
+        ...nextTracks.keys()
+      ]);
+      kinds.forEach((kind) => {
+        const sender = senders.find((item) =>
+          item.track?.kind === kind ||
+          (!item.track && transceivers.find((transceiver) => transceiver.sender === item)?.receiver.track?.kind === kind)
+        );
+        const track = nextTracks.get(kind) || null;
+        if (sender) {
+          sender.replaceTrack(track).catch(() => setStatus("Could not update your " + kind + " connection."));
+        } else if (track) {
+          pc.addTrack(track, next);
+          if (!initiate) send({ to: id, kind: "renegotiate" });
+        }
       });
     });
   });
