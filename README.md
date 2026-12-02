@@ -572,3 +572,16 @@ The owner approved a multi-provider storage design:
 - Expanded CI checks to protect the new upload preflight and retry safeguards.
 
 **Verification:** GitHub Actions validates JavaScript syntax and the new source safeguards. Real upload/recovery and Android browser behavior still require a live device test.
+
+
+
+### 2026-12-02 — Final security and release hardening
+
+- GitHub Pages deployment succeeded after replacing the custom Pages artifact name with the standard artifact naming expected by the official deployment action.
+- Audited the live Supabase project: all 11 public application tables have RLS enabled; film video, poster, and profile avatar buckets are private; video/poster MIME and file-size limits match the frontend.
+- Found that the `authenticated` role had direct table privileges on `public.user_roles`, including `TRUNCATE`, which bypasses row-level policies. Revoked all direct table privileges from both `anon` and `authenticated`. Verified those roles no longer have SELECT or TRUNCATE, while authenticated users can still call the narrowly scoped `is_admin()` function.
+- Recorded the database change in `supabase/migrations/20261202195617_revoke_client_access_to_user_roles.sql`.
+- Corrected the storage architecture document so it reflects current private poster/video storage, published catalogue playback, six-hour signed playback links, and private-room synchronized playback.
+- Expanded the CI validator to guard guest sign-in fallback, hashed private invitations, public-room no-film behavior, the four-device private-call limit, and the admin-role table privilege migration.
+
+**Still required before calling the product 99% complete:** enable and test anonymous guest sign-in in Supabase Auth, complete a real Studio upload/publish/playback pass from a separate browser, and run the private call/playback on two devices. The current WebRTC setup uses STUN only and cannot guarantee connection on every network. These checks require live browser/device behavior and cannot be certified by static validation alone.
