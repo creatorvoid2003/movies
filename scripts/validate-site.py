@@ -88,8 +88,8 @@ def main():
     require(call, 'channel("movies-private:" + roomId', "private call uses room-scoped signalling", failures)
     app = read("assets/js/app.js")
     local_media = read("assets/js/local-media.js")
-    if 'getElementById("toggle-microphone")' in app or 'getElementById("toggle-camera")' in app:
-        failures.append("Legacy duplicate camera/microphone handlers must stay out of app.js; local-media.js owns those controls.")
+    if any(token in app for token in ('getElementById("toggle-microphone")', 'getElementById("toggle-camera")', 'getElementById("toggle-mini-screens")')):
+        failures.append("Legacy duplicate camera, microphone, or mini-screen handlers must stay out of app.js; local-media.js owns those controls.")
     require(local_media, 'getElementById("toggle-microphone")', "local media module owns microphone controls", failures)
     require(local_media, 'getElementById("toggle-camera")', "local media module owns camera controls", failures)
     require(call, 'config: { private: true', "private call Realtime channel is private", failures)
