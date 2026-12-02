@@ -555,3 +555,10 @@ The owner approved a multi-provider storage design:
 - Removed the obsolete local-only camera/microphone implementation from `app.js`. `local-media.js` is now the single owner of device permission requests, track state, and private-call media updates.
 - Updated the viewing-room cache version and extended the release validator to prevent the duplicate handlers from returning.
 - This removes duplicate device requests in the code path; a real permission and two-device call test is still required to confirm browser behavior.
+
+
+### 2026-12-02 — Viewing-room event-handler cleanup
+
+- A second duplicate was found in the old shared script: the mini-screen toggle was also registered in both `app.js` and `local-media.js`.
+- Removed the obsolete mini-screen listener from `app.js`; `local-media.js` now exclusively owns camera, microphone, and mini-screen controls in the viewing room.
+- Updated the script cache version and strengthened CI to prevent these duplicate handlers from returning.
