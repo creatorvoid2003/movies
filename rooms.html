@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/session-nav.js" defer></script>
-  <script src="assets/js/room-chat.js?v=20261202-5" defer></script>
+  <script src="assets/js/room-chat.js?v=20261202-7" defer></script>
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/motion.js?v=20261129-1" defer></script>
 </head>
@@ -27,7 +27,7 @@
     <section class="rooms-heading">
       <p class="eyebrow"><span class="status-dot"></span> YOUR PEOPLE. YOUR MOVIE NIGHT.</p>
       <h1>Make it a <span>shared screen.</span></h1>
-      <p>Create an open public room or join one instantly using its invitation link.</p>
+      <p>Create an open public chat room, or a private cinema room with synchronized movie playback.</p>
       <span class="preview-pill">PUBLIC ROOMS · LIVE CHAT</span>
     </section>
     <div class="rooms-notice" role="note"><strong>Open public rooms:</strong> No account or sign-in is needed to join. Guests enter automatically, and each room closes to new arrivals when it reaches its participant limit.</div>
@@ -36,7 +36,7 @@
         <div class="room-option-icon">＋</div>
         <p class="eyebrow">START A MOVIE NIGHT</p>
         <h2>Create a room</h2>
-        <p class="room-option-description">Choose a public room anyone can enter, or a private room that requires your invitation link.</p>
+        <p class="room-option-description">Public rooms are open chat spaces. Private rooms support shared movie playback and optional camera/microphone calls.</p>
         <form id="create-room-form" class="room-form">
           <label>Room name <input id="new-room-name" type="text" maxlength="50" placeholder="Friday movie night" required></label>
           <label>Choose access
@@ -45,7 +45,7 @@
           <label>Maximum participants
             <select id="new-room-limit"><option value="5">5 people</option><option value="10">10 people</option><option value="20" selected>20 people</option><option value="30">30 people</option><option value="50">50 people</option></select>
           </label>
-          <label>Choose a film
+          <label>Choose a film for your private cinema room
             <select id="new-room-film"><option value="">No film selected</option></select>
           </label>
           <button class="button" type="submit">Create room <span aria-hidden="true">→</span></button>
