@@ -1,0 +1,9 @@
+CREATE INDEX IF NOT EXISTS films_owner_id_idx ON public.films (owner_id);
+CREATE INDEX IF NOT EXISTS room_message_reports_reporter_id_idx ON public.room_message_reports (reporter_id);
+CREATE INDEX IF NOT EXISTS room_messages_hidden_by_idx ON public.room_messages (hidden_by);
+CREATE INDEX IF NOT EXISTS room_messages_sender_id_idx ON public.room_messages (sender_id);
+CREATE INDEX IF NOT EXISTS room_moderation_created_by_idx ON public.room_moderation (created_by);
+CREATE INDEX IF NOT EXISTS room_moderation_user_id_idx ON public.room_moderation (user_id);
+CREATE INDEX IF NOT EXISTS room_playback_state_updated_by_idx ON public.room_playback_state (updated_by);
+CREATE INDEX IF NOT EXISTS rooms_film_id_idx ON public.rooms (film_id);
+CREATE INDEX IF NOT EXISTS rooms_host_id_idx ON public.rooms (host_id);
