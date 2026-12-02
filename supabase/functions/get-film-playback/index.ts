@@ -37,7 +37,17 @@ Deno.serve(async (request: Request) => {
       return json({ error: "This film is not available for public playback." }, 404);
     }
     const storagePath = film.provider_file_id;
-    if (!storagePath.startsWith(film.owner_id + "/") || storagePath.split("/").length < 3) {
+    const pathParts = storagePath.split("/");
+    const validDraftId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pathParts[1] || "");
+    if (
+      pathParts.length !== 3 ||
+      pathParts[0] !== film.owner_id ||
+      !validDraftId ||
+      !pathParts[2] ||
+      pathParts[2] === "." ||
+      pathParts[2] === ".." ||
+      pathParts[2].includes("\\")
+    ) {
       return json({ error: "The film storage reference is invalid." }, 404);
     }
     const { data: signed, error: signedError } = await admin.storage.from("film-videos").createSignedUrl(storagePath, 21600);
@@ -48,6 +58,6 @@ Deno.serve(async (request: Request) => {
     return json({ filmId: film.id, title: film.title, signedUrl: signed.signedUrl, expiresIn: 21600 });
   } catch (error) {
     console.error("Playback request failed:", error instanceof Error ? error.message : "Unknown error");
-    return json({ error: "The playback request could not be completed." }, 400);
+    return json({ error: "The playback request could not be completed." }, 500);
   }
 });
