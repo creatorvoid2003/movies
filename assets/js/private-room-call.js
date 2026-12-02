@@ -78,7 +78,7 @@
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
     });
-    const record = { pc, ...tile };
+    const record = { pc, ...tile, pendingIce: [] };
     peers.set(id, record);
 
     pc.ontrack = (event) => {
@@ -120,13 +120,22 @@
       }
       if (!peer) return;
       await peer.pc.setRemoteDescription(payload.description);
+      for (const candidate of peer.pendingIce.splice(0)) {
+        try { await peer.pc.addIceCandidate(candidate); } catch (error) { setStatus("A network candidate could not be added."); }
+      }
       const answer = await peer.pc.createAnswer();
       await peer.pc.setLocalDescription(answer);
       await send({ to: payload.from, kind: "answer", description: peer.pc.localDescription });
     } else if (payload.kind === "answer" && peer) {
       await peer.pc.setRemoteDescription(payload.description);
+      for (const candidate of peer.pendingIce.splice(0)) {
+        try { await peer.pc.addIceCandidate(candidate); } catch (error) { setStatus("A network candidate could not be added."); }
+      }
     } else if (payload.kind === "ice" && peer && payload.candidate) {
-      try { await peer.pc.addIceCandidate(payload.candidate); } catch (_) {}
+      if (!peer.pc.remoteDescription) peer.pendingIce.push(payload.candidate);
+      else {
+        try { await peer.pc.addIceCandidate(payload.candidate); } catch (error) { setStatus("A network candidate could not be added."); }
+      }
     } else if (payload.kind === "bye") {
       closePeer(payload.from);
     }
