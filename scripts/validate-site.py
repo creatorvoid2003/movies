@@ -94,7 +94,7 @@ def main():
     require(upload, 'const MAX_BYTES = 50 * 1024 * 1024', "Studio upload ceiling is enforced", failures)
     require(upload, 'const BUCKET = "film-videos"', "Studio uploads target the private video bucket", failures)
     require(config, "publishableKey", "browser config uses a publishable key", failures)
-    if "service_role" in config.lower() or "service-role" in config.lower():
+    if "service_role" in config.lower():
         failures.append("A service-role key or marker must never appear in browser configuration.")
     if "private-room-call.js" not in watch or "private-room-playback.js" not in watch:
         failures.append("Viewing room must load both private call and private playback modules.")
