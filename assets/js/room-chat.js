@@ -11,6 +11,24 @@ window.MOVIES_ROOM_BACKEND = true;
   const roomForm = $("create-room-form");
   const joinForm = $("join-room-form");
   const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+  const makeInviteCode = () => {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  };
+  const hashInviteCode = async (code) => {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
+  const readInviteCode = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    try {
+      const parsed = new URL(raw, window.location.href);
+      const fragment = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+      return fragment.get("invite") || parsed.searchParams.get("invite") || "";
+    } catch { return ""; }
+  };
   const getUser = async () => {
     const { data, error } = await client.auth.getUser();
     if (error) throw error;
@@ -40,22 +58,31 @@ window.MOVIES_ROOM_BACKEND = true;
       event.preventDefault();
       const button = roomForm.querySelector('button[type="submit"]');
       button.disabled = true;
-      feedback.textContent = "Creating your public room…";
+      feedback.textContent = "Creating your room…";
       try {
         const user = await getUser();
         const name = $("new-room-name").value.trim();
         if (name.length < 2) throw new Error("Enter a room name with at least 2 characters.");
         const filmId = filmSelect.value || null;
         const maxMembers = Number($("new-room-limit")?.value || 20);
+        const visibility = $("new-room-access")?.value === "private" ? "private" : "public";
+        const inviteCode = visibility === "private" ? makeInviteCode() : "";
+        const roomPayload = { host_id: user.id, name, visibility, film_id: filmId, max_members: maxMembers };
+        if (inviteCode) roomPayload.invite_code_hash = await hashInviteCode(inviteCode);
         const { data, error } = await client.from("rooms")
-          .insert({ host_id: user.id, name, visibility: "public", film_id: filmId, max_members: maxMembers })
+          .insert(roomPayload)
           .select("id,name,film_id").single();
         if (error) throw error;
-        latestInvite = new URL("watch.html?room=" + data.id + (data.film_id ? "&film=" + data.film_id : ""), window.location.href).href;
+        const inviteUrl = new URL("watch.html?room=" + data.id + (data.film_id ? "&film=" + data.film_id : ""), window.location.href);
+        if (inviteCode) inviteUrl.hash = "invite=" + encodeURIComponent(inviteCode);
+        latestInvite = inviteUrl.href;
         openLink.href = latestInvite;
+        openLink.textContent = visibility === "private" ? "Open private room →" : "Open public room →";
         openLink.hidden = false;
         copyButton.hidden = false;
-        feedback.textContent = "Public room created. Anyone with the link can join until the room is full.";
+        feedback.textContent = visibility === "private"
+          ? "Private room created. Share its invitation link only with people you want to let in."
+          : "Public room created. Anyone with the link can join until the room is full.";
       } catch (error) {
         feedback.textContent = error.message || "The room could not be created.";
       } finally {
@@ -77,11 +104,21 @@ window.MOVIES_ROOM_BACKEND = true;
       button.disabled = true;
       try {
         await getUser();
-        const roomId = $("room-invite-code").value.trim();
-        if (!isUuid(roomId)) throw new Error("Enter the room ID from the invitation link.");
+        const entered = $("room-invite-code").value.trim();
+        const inviteCode = readInviteCode(entered) || (isUuid(entered) ? "" : entered);
+        if (inviteCode) {
+          const { data, error } = await client.rpc("join_private_room", { p_invite_code: inviteCode });
+          if (error) throw error;
+          const joined = Array.isArray(data) ? data[0] : data;
+          if (!joined?.joined_room_id) throw new Error("That private invitation could not be verified.");
+          window.location.href = "watch.html?room=" + encodeURIComponent(joined.joined_room_id) + (joined.joined_film_id ? "&film=" + encodeURIComponent(joined.joined_film_id) : "");
+          return;
+        }
+        const roomId = entered;
+        if (!isUuid(roomId)) throw new Error("Enter a valid public room ID or a private invitation link.");
         const { data, error } = await client.from("rooms").select("id,film_id,visibility,status,max_members").eq("id", roomId).maybeSingle();
         if (error) throw error;
-        if (!data || data.visibility !== "public" || data.status !== "open") throw new Error("That public room is unavailable or has closed.");
+        if (!data || data.visibility !== "public" || data.status !== "open") throw new Error("That public room is unavailable. Private rooms require their invitation link.");
         window.location.href = "watch.html?room=" + encodeURIComponent(data.id) + (data.film_id ? "&film=" + encodeURIComponent(data.film_id) : "");
       } catch (error) {
         feedback.textContent = error.message || "Could not join that room.";
@@ -190,14 +227,12 @@ window.MOVIES_ROOM_BACKEND = true;
 
   const params = new URLSearchParams(window.location.search);
   const roomId = params.get("room");
+  let privateInviteCode = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("invite") || "";
   const chatForm = $("room-chat-form");
   const chatInput = $("room-chat-input");
   const chatBox = $("chat-messages");
   if (!chatForm || !chatBox || !roomId || !isUuid(roomId)) return;
 
-  document.body.classList.add("public-room-mode");
-  document.querySelector(".private-room-tools")?.setAttribute("hidden", "");
-  $("private-video-strip")?.setAttribute("hidden", "");
   setText("watch-room-status", "Connecting…");
   setText("watch-room-access", "Public room");
   setText("watch-room-code", roomId.slice(0, 8).toUpperCase());
@@ -218,9 +253,13 @@ window.MOVIES_ROOM_BACKEND = true;
   $("copy-room-invite")?.addEventListener("click", async () => {
     const feedback = $("voice-chat-status");
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      const inviteUrl = new URL(window.location.href);
+      inviteUrl.hash = privateInviteCode ? "invite=" + encodeURIComponent(privateInviteCode) : "";
+      await navigator.clipboard.writeText(inviteUrl.href);
       setText("copy-room-invite", "Room link copied");
-      if (feedback) feedback.textContent = "Public room link copied. Anyone can join while space is available.";
+      if (feedback) feedback.textContent = privateInviteCode
+        ? "Private invitation link copied. Only share it with people you want to invite."
+        : "Public room link copied. Anyone can join while space is available.";
     } catch {
       if (feedback) feedback.textContent = "Copy is unavailable. Copy the room address from your browser.";
     }
@@ -409,23 +448,44 @@ window.MOVIES_ROOM_BACKEND = true;
   const connect = async () => {
     try {
       currentUser = await getUser();
+      if (privateInviteCode) {
+        const { data: joinedData, error: inviteError } = await client.rpc("join_private_room", { p_invite_code: privateInviteCode });
+        if (inviteError) throw inviteError;
+        const joined = Array.isArray(joinedData) ? joinedData[0] : joinedData;
+        if (!joined?.joined_room_id || joined.joined_room_id !== roomId) throw new Error("This private invitation does not match the room link.");
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
       const { data: room, error: roomError } = await client.from("rooms")
         .select("id,name,visibility,status,host_id,film_id,max_members").eq("id", roomId).maybeSingle();
       if (roomError) throw roomError;
-      if (!room || room.visibility !== "public" || room.status !== "open") throw new Error("This public room is unavailable or has closed.");
+      if (!room || !["public","private"].includes(room.visibility) || room.status !== "open") throw new Error("This room is unavailable or has closed.");
       isRoomHost = room.host_id === currentUser.id;
-      if (room.host_id !== currentUser.id) {
-        const { data: existingMembership, error: membershipReadError } = await client.from("room_members")
-          .select("room_id").eq("room_id", roomId).eq("user_id", currentUser.id).maybeSingle();
-        if (membershipReadError) throw membershipReadError;
-        if (!existingMembership) {
-          const { error: joinError } = await client.from("room_members")
-            .insert({ room_id: roomId, user_id: currentUser.id, member_role: "viewer" });
-          if (joinError) {
-            if (/room is full/i.test(joinError.message)) throw new Error("This room is full. Try another public room.");
-            throw joinError;
+      setText("watch-room-access", room.visibility === "private" ? "Private room" : "Public room");
+      if (room.visibility === "public") {
+        document.body.classList.add("public-room-mode");
+        document.querySelector(".private-room-tools")?.setAttribute("hidden", "");
+        $("private-video-strip")?.setAttribute("hidden", "");
+        if (room.host_id !== currentUser.id) {
+          const { data: existingMembership, error: membershipReadError } = await client.from("room_members")
+            .select("room_id").eq("room_id", roomId).eq("user_id", currentUser.id).maybeSingle();
+          if (membershipReadError) throw membershipReadError;
+          if (!existingMembership) {
+            const { error: joinError } = await client.from("room_members")
+              .insert({ room_id: roomId, user_id: currentUser.id, member_role: "viewer" });
+            if (joinError) {
+              if (/room is full/i.test(joinError.message)) throw new Error("This room is full. Try another public room.");
+              throw joinError;
+            }
           }
         }
+      } else {
+        const { data: privateMembership, error: privateMembershipError } = await client.from("room_members")
+          .select("room_id").eq("room_id", roomId).eq("user_id", currentUser.id).maybeSingle();
+        if (privateMembershipError) throw privateMembershipError;
+        if (!privateMembership) throw new Error("This is a private room. Use its invitation link to join.");
+        document.body.classList.add("private-room-mode");
+        window.dispatchEvent(new Event("movies:private-room-ready"));
+        setText("voice-chat-status", "Private room access verified. Camera and microphone controls are local previews only; participant sharing is not connected yet.");
       }
       channel = client
         .channel("room-chat:" + roomId)
@@ -518,7 +578,7 @@ window.MOVIES_ROOM_BACKEND = true;
       if (room.host_id === currentUser.id && closeRoomButton) {
         closeRoomButton.hidden = false;
         closeRoomButton.addEventListener("click", async () => {
-          if (!window.confirm("Close this public room? Everyone will lose access to its live chat, and new guests will not be able to join.")) return;
+          if (!window.confirm("Close this room? Everyone will lose access to its live chat, and new guests will not be able to join.")) return;
           closeRoomButton.disabled = true;
           if (closeRoomFeedback) closeRoomFeedback.textContent = "Closing room…";
           const { error: closeError } = await client.from("rooms").update({ status: "closed" }).eq("id", roomId).eq("host_id", currentUser.id);
@@ -527,7 +587,7 @@ window.MOVIES_ROOM_BACKEND = true;
             closeRoomButton.disabled = false;
             return;
           }
-          if (closeRoomFeedback) closeRoomFeedback.textContent = "Room closed. It no longer appears in the public directory.";
+          if (closeRoomFeedback) closeRoomFeedback.textContent = "Room closed. Its invitation link will no longer work.";
           disableClosedRoom("The host has closed this room.");
         });
       }
@@ -720,7 +780,8 @@ window.MOVIES_ROOM_BACKEND = true;
         }
       };
       const refreshPresence = async () => {
-        const { data: activeCount, error: presenceError } = await client.rpc("touch_public_room_membership", { target_room_id: roomId });
+        const presenceFunction = room.visibility === "private" ? "touch_private_room_membership" : "touch_public_room_membership";
+        const { data: activeCount, error: presenceError } = await client.rpc(presenceFunction, { target_room_id: roomId });
         if (presenceError) throw presenceError;
         setText("watch-room-capacity", activeCount + " / " + room.max_members + " here");
       };
