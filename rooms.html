@@ -36,11 +36,11 @@
         <div class="room-option-icon">＋</div>
         <p class="eyebrow">START A MOVIE NIGHT</p>
         <h2>Create a room</h2>
-        <p class="room-option-description">Create an open viewing space. Anyone with the room link can join as a guest.</p>
+        <p class="room-option-description">Choose a public room anyone can enter, or a private room that requires your invitation link.</p>
         <form id="create-room-form" class="room-form">
           <label>Room name <input id="new-room-name" type="text" maxlength="50" placeholder="Friday movie night" required></label>
           <label>Choose access
-            <select id="new-room-access"><option value="public">Public · anyone can join</option><option value="private" disabled>Private · coming soon</option></select>
+            <select id="new-room-access"><option value="public">Public · anyone can join</option><option value="private">Private · invitation link only</option></select>
           </label>
           <label>Maximum participants
             <select id="new-room-limit"><option value="5">5 people</option><option value="10">10 people</option><option value="20" selected>20 people</option><option value="30">30 people</option><option value="50">50 people</option></select>
@@ -48,7 +48,7 @@
           <label>Choose a film
             <select id="new-room-film"><option value="">No film selected</option></select>
           </label>
-          <button class="button" type="submit">Create public room <span aria-hidden="true">→</span></button>
+          <button class="button" type="submit">Create room <span aria-hidden="true">→</span></button>
           <p class="room-form-feedback" id="create-room-feedback" role="status" aria-live="polite">No account needed. A guest session is created automatically.</p>
           <a class="text-link room-open-link" id="open-created-room" href="watch.html" hidden>Open room preview →</a>
           <button class="button button-small button-outline" id="copy-created-code" type="button" hidden>Copy room link</button>
@@ -61,12 +61,12 @@
         <p class="room-option-description">Open the invitation link directly, or paste its room ID here.</p>
         <form id="join-room-form" class="room-form">
           <label>Room invitation code
-            <input id="room-invite-code" type="text" maxlength="36" placeholder="Paste public room ID" autocomplete="off" autocapitalize="characters" required>
+            <input id="room-invite-code" type="text" maxlength="256" placeholder="Paste a room ID or private invite link" autocomplete="off" autocapitalize="off" required>
           </label>
           <button class="button button-outline" type="submit">Join public room <span aria-hidden="true">→</span></button>
           <p class="room-form-feedback" id="join-room-feedback" role="status" aria-live="polite">No account needed. Guests can join while the room has space.</p>
         </form>
-        <div class="room-privacy-note"><span>◇</span><p>Anyone can join and chat until the room reaches its limit. Private rooms are being prepared separately.</p></div>
+        <div class="room-privacy-note"><span>◇</span><p>Public rooms are open to everyone. Private rooms can only be entered with a valid invitation link.</p></div>
       </article>
     </section>
     <section class="public-room-directory" aria-labelledby="public-room-directory-title">
