@@ -117,11 +117,11 @@
       const config = window.MOVIES_SUPABASE_CONFIG;
       if (!config?.url || !config?.publishableKey) throw new Error("Storage configuration is missing.");
       const projectUrl = new URL(config.url);
-      if (projectUrl.protocol !== "https:" || !/^[a-z0-9-]+\\.supabase\\.co$/i.test(projectUrl.hostname)) {
+      if (projectUrl.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/i.test(projectUrl.hostname)) {
         throw new Error("The configured Supabase project URL is invalid. Refresh Studio and try again.");
       }
       const projectHost = projectUrl.hostname;
-      const storageHost = projectHost.replace(/\\.supabase\\.co$/i, ".storage.supabase.co");
+      const storageHost = projectHost.replace(/\.supabase\.co$/i, ".storage.supabase.co");
       const objectPath = session.user.id + "/" + draftId + "/" + safeName(file.name);
       const endpoint = "https://" + storageHost + "/storage/v1/upload/resumable";
       setStatus("Uploading securely to private cloud storage…");
