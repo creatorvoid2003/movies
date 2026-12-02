@@ -1832,3 +1832,16 @@ html { scroll-behavior: smooth; }
 .room-directory-empty,.room-directory-note{grid-column:1/-1;color:var(--muted,#a8adbd)}
 #refresh-public-rooms:disabled{opacity:.6;cursor:wait}
 @media(max-width:560px){.room-card-action{width:100%}}
+
+
+/* Host room management panel */
+.host-room-tools{margin:0 0 1rem;padding:1rem;border:1px solid #2a668d;border-radius:12px;background:linear-gradient(145deg,#0d304b,#091f33)}
+.host-room-tools[hidden]{display:none!important}
+.host-room-tools-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.8rem}
+.host-room-tools-heading .eyebrow{margin:0 0 .2rem;font-size:.65rem}
+.host-room-tools-heading strong{font-size:1rem}
+.room-participant-search{width:100%;min-height:42px;padding:.65rem .8rem;border:1px solid #2a5c7e;border-radius:8px;background:#061a2b;color:#f4f9ff}
+.host-room-hint{margin:.6rem 0 0;color:#9db7cc;font-size:.78rem}
+.room-participant-row[hidden]{display:none!important}
+#refresh-room-roster:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.host-room-tools-heading{align-items:flex-start}.host-room-tools-heading .button{flex-shrink:0}}
