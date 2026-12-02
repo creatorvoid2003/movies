@@ -22,6 +22,7 @@
 
   const peerId = crypto.randomUUID();
   const peers = new Map();
+  const earlyIce = new Map();
   let channel = null;
   let localStream = null;
   let joined = false;
@@ -78,7 +79,8 @@
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
     });
-    const record = { pc, ...tile, pendingIce: [], initiate };
+    const record = { pc, ...tile, pendingIce: earlyIce.get(id) || [], initiate };
+    earlyIce.delete(id);
     peers.set(id, record);
 
     pc.onnegotiationneeded = async () => {
@@ -120,7 +122,12 @@
   const handleSignal = async (payload) => {
     if (!joined || !payload || payload.from === peerId || (payload.to && payload.to !== peerId)) return;
     if (payload.kind === "hello") {
-      if (peerId.localeCompare(payload.from) < 0) await connectPeer(payload.from, true);
+      await connectPeer(payload.from, peerId.localeCompare(payload.from) < 0);
+      await send({ to: payload.from, kind: "hello-ack" });
+      return;
+    }
+    if (payload.kind === "hello-ack") {
+      await connectPeer(payload.from, peerId.localeCompare(payload.from) < 0);
       return;
     }
     let peer = peers.get(payload.from);
@@ -142,9 +149,14 @@
       for (const candidate of peer.pendingIce.splice(0)) {
         try { await peer.pc.addIceCandidate(candidate); } catch (error) { setStatus("A network candidate could not be added."); }
       }
-    } else if (payload.kind === "ice" && peer && payload.candidate) {
-      if (!peer.pc.remoteDescription) peer.pendingIce.push(payload.candidate);
-      else {
+    } else if (payload.kind === "ice" && payload.candidate) {
+      if (!peer) {
+        const waiting = earlyIce.get(payload.from) || [];
+        waiting.push(payload.candidate);
+        earlyIce.set(payload.from, waiting);
+      } else if (!peer.pc.remoteDescription) {
+        peer.pendingIce.push(payload.candidate);
+      } else {
         try { await peer.pc.addIceCandidate(payload.candidate); } catch (error) { setStatus("A network candidate could not be added."); }
       }
     } else if (payload.kind === "renegotiate" && peer?.initiate) {
