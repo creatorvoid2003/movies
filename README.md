@@ -21,12 +21,12 @@ This is not a paid streaming subscription service. Viewers must not pay to join 
 A viewer should eventually be able to:
 1. Open the website on Android, another phone, tablet, or desktop.
 2. Browse a library of available films.
-3. Create or join a public or private viewing room.
-4. Watch the same film as other room members with synchronized playback.
-5. See participant video tiles while the film remains the main focus.
-6. Choose when to enable or disable their own microphone and camera.
-7. Talk with participants through voice chat.
-8. Use room text chat and share an invitation to a private room.
+3. Join an open public chat room or create/join an invitation-only private cinema room.
+4. In private rooms, watch the room's selected published film with host-controlled synchronized playback.
+5. In private rooms, optionally join a small video call and enable a microphone or camera only when wanted.
+6. Use live room text chat and share a private invitation link.
+
+Public rooms are chat-only: movie playback and private camera/microphone controls are disabled there. Published films remain playable from the standalone library and inside private cinema rooms.
 
 ### Administrator experience
 
@@ -70,236 +70,148 @@ Only upload films the administrator owns or is authorized to distribute, includi
 
 ```text
 movies/
+├── .github/workflows/static.yml
+├── scripts/validate-site.py
+├── supabase/
+│   ├── functions/
+│   │   ├── get-film-playback/
+│   │   └── get-film-poster/
+│   └── migrations/
+├── docs/
+│   ├── auth-setup.md
+│   └── storage-architecture.md
+├── assets/
+│   ├── css/style.css
+│   └── js/
+│       ├── auth.js
+│       ├── room-chat.js
+│       ├── local-media.js
+│       ├── private-room-call.js
+│       ├── private-room-playback.js
+│       ├── studio-upload.js
+│       └── other page modules
 ├── index.html
 ├── library.html
 ├── film.html
 ├── rooms.html
 ├── watch.html
 ├── admin.html
-├── README.md
-└── assets/
-    ├── css/
-    │   └── style.css
-    └── js/
-        └── app.js
+├── account.html
+└── README.md
 ```
 
 Keep this structure unless a clear need justifies a small, organized extension. Add new modules in descriptive folders rather than allowing one script to become unmaintainable.
 
-## 5. Current implementation status
+## 5. Current implementation status — checked 2026-12-02
 
-The project currently has a static frontend built with plain HTML, CSS, and browser JavaScript.
+**Live site:** https://creatorvoid2003.github.io/movies/  
+**Repository:** https://github.com/creatorvoid2003/movies  
+**Backend:** Supabase project `whyguixombtnvfullffz`  
+**Hosting:** GitHub Pages; no paid hosting dependency.
 
-### Implemented
-- [x] Responsive home page and navigation (`index.html`)
-- [x] Library page layout, search field, and category filter controls (`library.html`)
-- [x] Viewing-room layout (`watch.html`)
-- [x] Shared styling (`assets/css/style.css`)
-- [x] Shared browser interactions (`assets/js/app.js`)
-- [x] Home-page join dialog interaction
-- [x] Library empty-state and search/filter messaging
-- [x] Show/hide participant mini-screen strip
-- [x] Participant video-tile placeholders
-- [x] User-initiated local microphone permission/capture control
-- [x] User-initiated local camera permission/capture control
-- [x] Local camera preview in the host's own mini-screen
-- [x] Stop local media tracks when leaving the viewing page
+### Implemented in the repository
 
-### Exact meaning of local media support
+- [x] Responsive pages for Home, Explore, Film details, Rooms, Viewing Room, Studio, Account, and Auth.
+- [x] Supabase email authentication and account/profile flows.
+- [x] Admin role checks and protected Studio operations.
+- [x] Film draft metadata stored in Supabase.
+- [x] Private `film-videos` and `film-posters` storage buckets with administrator/owner-scoped policies.
+- [x] Video uploads with progress reporting; TUS resumable uploads for files above 6 MiB.
+- [x] Current per-file upload ceiling: 50 MiB. This is a hard limit, not an unlimited upload service.
+- [x] Poster upload and private poster signing.
+- [x] Admin publish/unpublish flow; published catalogue entries can request six-hour signed playback links.
+- [x] Public room directory, open joining, configurable room capacity (5/10/20/30/50), and database-side capacity checks.
+- [x] Private rooms with hashed invitation codes, membership verification, and capacity checks.
+- [x] Live room chat, message length/cooldown enforcement, viewer reporting, and host message moderation.
+- [x] Room participant list and presence heartbeat.
+- [x] Private-room camera/microphone controls; media capture starts only after the user enables a device.
+- [x] First WebRTC private-call implementation, with a four-device limit and listen-only joining.
+- [x] Private-room host-controlled playback synchronization code using `room_playback_state`.
+- [x] Public rooms are chat-only. Their movie player and private camera/microphone controls are hidden and public rooms are created without a linked film.
+- [x] GitHub Actions validation for JavaScript syntax and local script/stylesheet references before Pages deployment.
+- [x] Supabase migrations for room security, private Realtime access, chat moderation, function permissions, RLS policy consolidation, and foreign-key indexes.
 
-The browser requests microphone or camera access only after the user presses the relevant control. Camera video can appear in the local preview. This is a **local-device test only**:
-- Microphone audio is not transmitted to other participants.
-- Camera video is not transmitted to other participants.
-- Participant tiles are placeholders, not connected people.
-- There is no WebRTC peer connection or signaling service.
-- Media capture normally requires HTTPS (or localhost) and browser permission.
+### Important verification boundaries
 
-Do not describe the current site as having working group voice chat or live video calls.
+The following are implemented in code or configured in the backend, but are **not yet proven end-to-end**:
 
-### Not implemented
-- [ ] Backend/database integration
-- [ ] Registration, login, logout, and session handling
-- [ ] Admin roles and protected admin pages
-- [x] Private admin-only Supabase video bucket and resumable upload flow (50 MiB per file; real upload still requires end-to-end device testing)
-- [ ] Film metadata database and published library
-- [ ] Real film playback
-- [ ] Room creation, membership, private invites, and access control
-- [ ] Synchronized play, pause, seek, and playback position
-- [ ] WebRTC connections and secure signaling
-- [ ] Real group voice chat and participant video
-- [ ] Real-time text chat
-- [ ] Production deployment and end-to-end testing
+- [ ] Private synchronized playback tested with two separate devices.
+- [ ] Private video/audio call tested with two separate devices.
+- [ ] WebRTC call tested across different mobile networks. The current call uses STUN only; no TURN relay is configured, so some networks may not connect.
+- [ ] Public guest joining tested after confirming Supabase Anonymous Sign-Ins is enabled.
+- [ ] Full Studio upload, publish, and signed-out playback tested from a second device.
+- [ ] Android, tablet, and desktop visual regression pass.
+- [ ] Recovery tests for interrupted uploads, dropped room connections, and expired playback links.
 
-A disabled button, visual placeholder, or local browser API test is not a completed backend feature.
+### Known limits and intentionally unconnected services
 
-## 6. Architecture direction (proposed, not yet configured)
+- Supabase Free storage and bandwidth are limited. The configured 50 MiB per-file cap does not mean unlimited total storage or streaming.
+- The AI metadata assistant is not connected to an AI service.
+- Google Drive and Microsoft OneDrive are documented future integrations; neither is connected.
+- No video transcoding, adaptive bitrate streaming, DRM, guaranteed high concurrency, or unlimited bandwidth is provided.
+- Public rooms do not play films. Use a private room with a selected published film for shared viewing.
+- Only publish films the administrator owns or is authorized to distribute.
 
-### Frontend
-Continue with lightweight HTML, CSS, and vanilla JavaScript unless a demonstrated requirement justifies a framework. Avoid unnecessary build tooling.
+### Supabase security review notes
 
-### Backend, authentication, database, realtime
-**Supabase is a candidate**, not a confirmed active integration. It could provide:
-- Authentication and sessions.
-- Database records for profiles, films, rooms, room members, and chat.
-- Row Level Security (RLS).
-- Realtime room updates, chat, and potentially WebRTC signaling.
+- Public access to trigger-only functions and anonymous execution of room/admin helper functions has been removed.
+- Public film browsing uses a separate `anon` read policy that does not call admin helper functions.
+- The `user_roles` table intentionally has RLS enabled with no client-facing policies; role checks use a restricted helper.
+- Remaining SECURITY DEFINER helpers are used intentionally for RLS checks, room counts, and membership heartbeat cleanup. They must remain narrowly scoped and tested.
+- Supabase's leaked-password protection is currently disabled and should be enabled in the Auth security settings before a wider release.
 
-Before implementing it, inspect the actual project configuration and current free-tier limits. Do not assume a project is connected because a config file exists. Browser code may contain only the project URL and publishable/anon key with correctly configured RLS. Never commit a service-role key.
+## 6. Current architecture
 
-Supabase Realtime could carry WebRTC offer/answer and ICE-candidate signaling, but signaling must be authenticated and restricted to members of the relevant room. Do not broadcast private signaling to all users.
+### Frontend and hosting
+- Plain HTML, CSS, and browser JavaScript; no framework build step.
+- GitHub Pages serves the static site.
+- `scripts/validate-site.py` checks all local JavaScript syntax and local script/stylesheet references during deployment.
 
-### Cloud storage and uploads
-The owner approved a multi-provider storage design, starting with Google Drive and Microsoft OneDrive. The architecture is documented in `docs/storage-architecture.md`. No accounts are connected yet. Each provider must use official OAuth, minimum permissions, server-side encrypted token storage, and provider-specific quota/range handling. Personal cloud accounts are not unlimited public streaming CDNs.
+### Supabase
+- Auth: email sessions and anonymous guest sessions.
+- Database: profiles, films, film drafts, rooms, room members, room messages, moderation, reports, watchlists, and playback state.
+- Realtime: room chat, room membership updates, playback state, and private-room Broadcast signaling.
+- Storage: private film and poster buckets.
+- Edge Functions: `get-film-playback` and `get-film-poster`; both verify the film is published and issue time-limited signed links.
 
-Expected flow:
-1. Admin selects a file from local device storage.
-2. Backend verifies the user's administrator role.
-3. Backend grants a narrowly scoped upload authorization or securely handles the upload.
-4. File is stored in cloud object storage.
-5. Database stores film metadata and the object reference, not provider secrets.
-6. Published films are made available to authorized viewers through a safe playback mechanism.
+### Room behavior
+- **Public room:** open join, server-enforced capacity, live chat, no film playback, no private video-call controls.
+- **Private room:** invitation link, membership checks, selected published film, host-controlled playback sync, and optional small WebRTC call.
+- The private call is currently limited to four devices. It is not a large conference system.
 
-Include file type/size validation, upload progress, failure handling, and retry behavior. Never put storage secret keys in frontend code. Do not make a private bucket public merely for convenience; use short-lived signed access where supported.
+### Playback behavior
+- Standalone published films can be played from the library.
+- Private room playback uses the film attached to the room. The host controls play, pause, and seek; other members follow the host.
+- Public rooms are deliberately excluded from playback.
+- Private draft previews are restricted to the signed-in draft owner/admin and are not public catalogue entries.
 
-### Playback and processing
-Start with browser-supported formats and a modest initial file-size limit. Verify Android and desktop browser compatibility. HLS may be considered if it materially improves delivery. Do not add transcoding until a genuinely free and reliable method is verified; transcoding needs CPU, memory, and storage and should not be assumed to run for free on a phone or serverless tier.
+## 7. Ordered remaining roadmap
 
-### Synchronized playback
-Use one authoritative room playback state, including:
-- Film identifier
-- Playing/paused state
-- Current playback position
-- Last state-change timestamp
-- Host/controller identity or permission
-- Version/update timestamp to reject stale updates
+1. Complete two-device private playback verification.
+2. Complete two-device private call verification and test across different networks.
+3. Confirm anonymous guest sign-in configuration and test public-room capacity/join/leave behavior.
+4. Run full Android-first Studio upload and playback tests, including the 50 MiB boundary and interrupted upload recovery.
+5. Complete account, library, Studio, room, and mobile visual regression checks.
+6. Enable leaked-password protection and review remaining Supabase security advisories.
+7. Add AI metadata assistance only after selecting a genuinely free, age-appropriate, policy-compliant provider or a local workflow.
+8. Consider Drive/OneDrive only after secure OAuth, provider terms, account eligibility, and free-tier limits are confirmed.
 
-Room members receive updates in realtime. Clients can estimate expected playback position and correct drift. Decide who controls playback (for example, the host) and enforce it on the backend; do not trust hidden buttons or client-side checks as security.
+## 8. Definition of release readiness
 
-### Voice/video
-Use browser WebRTC for participant media. Requirements:
-- Ask for camera/microphone permission only after explicit user action.
-- Show clear mic/camera state and a reliable way to stop tracks.
-- Exchange session descriptions and ICE candidates through authenticated room signaling.
-- Validate room membership before allowing signaling.
-- Handle join/leave, permission denial, connection failure, and reconnection.
-- Test on mobile browsers and limited bandwidth.
-- Understand that STUN helps peers discover network paths but does not guarantee connectivity. Some networks require a TURN relay; investigate free availability and quotas before promising reliability.
-- Never turn on a participant's camera or microphone without their explicit action.
+Do not call the project 99% complete until all critical code checks pass and the following user-level tests are recorded:
 
-Start with two devices. Peer-to-peer mesh calling becomes more demanding as participant count increases. Do not promise a room-size limit until it has been measured under realistic network conditions.
+- [ ] Sign up, confirm email, sign in, sign out, and recover an account.
+- [ ] Public guest joins a room without manual account creation; capacity blocks the next join at the configured limit.
+- [ ] Private invitation works only for invited members; non-members cannot read private room content.
+- [ ] Chat sends, cooldowns, reports, host moderation, and room leave all work.
+- [ ] Host and viewer stay synchronized when playing, pausing, and seeking a published film in a private room.
+- [ ] Camera/microphone permissions, mute/off behavior, listen-only joining, and remote tiles work across two devices.
+- [ ] Studio upload, poster upload, publish, unpublish, delete, and signed playback behave correctly.
+- [ ] Public rooms remain chat-only.
+- [ ] Mobile and desktop layouts are usable, accessible, and free of blocking errors.
+- [ ] Supabase storage/bandwidth quotas and security settings remain within the zero-budget plan.
 
-## 7. Suggested data model
-
-This is a starting point to review, not an existing database schema. Keep the first version minimal.
-
-### profiles
-- `id`: authentication user ID
-- `display_name`
-- `role`: user or administrator
-- `created_at`
-
-### films
-- `id`, `title`, `description`, `genre`
-- `poster_path` (optional)
-- `storage_path`, `mime_type`, `file_size`
-- `duration_seconds` (optional)
-- `published`, `uploaded_by`, `created_at`
-
-### rooms
-- `id`, `name` (optional), `host_user_id`
-- `film_id` (nullable until selected)
-- `is_private`, secure invite-token reference/hash
-- `playback_state`, `playback_position_seconds`
-- `state_changed_at`, `created_at`
-
-### room_members
-- `room_id`, `user_id`, `role`, `joined_at`
-- Enforce uniqueness for each room/user pair.
-
-### chat_messages
-- `id`, `room_id`, `user_id`, `message`, `created_at`
-
-Use ephemeral realtime messages for WebRTC signaling where practical; avoid permanently storing sensitive connection details without a clear reason.
-
-### Security rules
-- Enable RLS on tables exposed through the client API.
-- Users can read/update only permitted fields of their own profile.
-- Only admins can create/edit/publish films or upload objects.
-- Only room members can read that room's private data and chat.
-- Only authorized room members can send signaling events.
-- Only the host or authorized controllers can update shared playback state.
-- Validate permissions server-side/database-side. Hiding a button is not security.
-- Never trust a client-supplied role, room ID, invite token, or storage path without checking it.
-
-## 8. Ordered implementation roadmap
-
-Build one stage at a time. Do not attempt the entire platform in one large change.
-
-### Stage 1 — Stabilize frontend
-- Inspect all pages and scripts.
-- Check links, mobile layout, console errors, and accessibility.
-- Make local media controls and placeholders accurately described.
-- Remove misleading states and keep the interface consistent.
-
-**Done when:** All pages load on phone and desktop sizes, controls behave as described, and no interface falsely claims a backend feature is active.
-
-### Stage 2 — Backend foundation
-- Confirm provider and free-tier limits.
-- Configure authentication and sessions.
-- Create the minimal schema.
-- Enable and test RLS.
-- Add safe frontend configuration without secrets.
-
-**Done when:** Users can register/sign in/out and ordinary users cannot perform admin actions or access unauthorized records.
-
-### Stage 3 — Admin uploads
-- Build a protected admin page.
-- Select a file from local device storage.
-- Validate file type and size on the backend.
-- Implement secure cloud upload authorization.
-- Save metadata and support progress/error/retry/publish states.
-
-**Done when:** An admin uploads a permitted test film; it remains available when the admin device is offline; ordinary users cannot upload or publish films.
-
-### Stage 4 — Library and playback
-- Load published films from the database.
-- Connect search and genre filtering to real records.
-- Display film details/posters where available.
-- Play a stored test film on Android and desktop.
-- Handle unsupported formats and playback errors.
-
-**Done when:** Another device can play a published test film without depending on the uploader's device.
-
-### Stage 5 — Rooms and sync
-- Implement create/join/leave.
-- Add private invitations and membership checks.
-- Add room presence.
-- Establish one authoritative playback controller.
-- Synchronize play, pause, and seek.
-- Test late joins and reconnects.
-
-**Done when:** Two devices in one room play the same film and remain acceptably synchronized through play, pause, and seek.
-
-### Stage 6 — WebRTC voice/video
-- Implement authenticated room signaling.
-- Connect two devices using WebRTC.
-- Share audio/video only after each participant opts in.
-- Connect participant mini-screen elements to remote streams.
-- Add mute, camera-off, leave-call, and connection states.
-- Test denied permissions, network changes, and reconnection.
-- Verify TURN needs and free-tier limitations.
-
-**Done when:** Two authorized participants can hear one another and optionally see one another, while unauthorized users cannot join the media session.
-
-### Stage 7 — Chat and release
-- Add room text chat with validation and sensible limits.
-- Add loading, empty, error, and offline states.
-- Test privacy and authorization.
-- Test Android and desktop browsers.
-- Document setup, deployment, and known limits.
-- Deploy only after the owner chooses and configures a free hosting option.
-
-**Done when:** The core journey works from sign-in through joining a room, watching together, communicating, and leaving safely within verified free-tier limits.
+A successful GitHub Pages workflow proves deployment and static checks only. It does not prove browser playback, camera/microphone access, Realtime behavior, or cross-device compatibility.
 
 ## 9. Instructions for every AI coding agent
 
@@ -355,6 +267,9 @@ Movies succeeds when someone can use a phone or computer to browse an authorized
 
 
 ## 13. Development log
+
+> Historical notes below record the project state at the time they were written. Section 5 above is the current source of truth and supersedes older implementation-status statements.
+
 
 ### 2026-11-24 — Local media control reliability
 
