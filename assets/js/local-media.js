@@ -105,7 +105,7 @@
         });
         update();
         window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
-        showStatus("Microphone is active on this device only. It is not being shared with room members.");
+        showStatus("Microphone is active. It is shared only with members of your private call while you are in that call.");
       }
     } catch (error) {
       showStatus(explainError(error, "microphone"));
