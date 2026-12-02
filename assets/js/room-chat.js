@@ -231,43 +231,181 @@ window.MOVIES_ROOM_BACKEND = true;
   let currentUser = null;
   let lastSentAt = 0;
   const seen = new Set();
+  const messageElements = new Map();
+  let isRoomHost = false;
 
   const appendMessage = (message, author) => {
-    if (seen.has(message.id)) return;
+    let item = messageElements.get(message.id);
+    if (item) {
+      if (message.hidden_at) {
+        item.classList.add("chat-message-hidden");
+        const body = item.querySelector(".chat-message-body");
+        if (body) body.textContent = "Message removed by host.";
+        item.querySelector(".chat-message-actions")?.remove();
+      }
+      return;
+    }
     seen.add(message.id);
-    const empty = chatBox.querySelector(".chat-empty-message");
-    empty?.remove();
-    const item = document.createElement("article");
+    chatBox.querySelector(".chat-empty-message")?.remove();
+    item = document.createElement("article");
     item.className = "chat-message";
+    item.dataset.messageId = message.id;
     const name = document.createElement("strong");
     name.textContent = author || "Viewer";
     const body = document.createElement("p");
-    body.textContent = message.message;
+    body.className = "chat-message-body";
+    body.textContent = message.hidden_at ? "Message removed by host." : message.message;
     const time = document.createElement("time");
     time.dateTime = message.created_at;
     time.textContent = new Date(message.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     item.append(name, body, time);
+    if (message.hidden_at) item.classList.add("chat-message-hidden");
+    if (!message.hidden_at && (isRoomHost || message.sender_id !== currentUser.id)) {
+      const actions = document.createElement("div");
+      actions.className = "chat-message-actions";
+      if (!isRoomHost) {
+        const report = document.createElement("button");
+        report.type = "button";
+        report.className = "chat-message-action";
+        report.textContent = "Report";
+        report.addEventListener("click", async () => {
+          const answer = window.prompt("Report reason: spam, harassment, inappropriate, or other");
+          if (answer === null) return;
+          const reason = answer.trim().toLowerCase();
+          if (!["spam","harassment","inappropriate","other"].includes(reason)) {
+            setText("chat-local-note", "Choose spam, harassment, inappropriate, or other.");
+            return;
+          }
+          report.disabled = true;
+          const { error } = await client.from("room_message_reports").insert({
+            room_id:roomId,message_id:message.id,reporter_id:currentUser.id,reason
+          });
+          if (error) {
+            report.disabled = false;
+            setText("chat-local-note", error.code === "23505" ? "You have already reported this message." : "The report could not be sent. " + (error.message || ""));
+            return;
+          }
+          report.textContent = "Reported";
+          setText("chat-local-note", "Report sent privately to the room host.");
+        });
+        actions.append(report);
+      }
+      if (isRoomHost) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "chat-message-action";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", async () => {
+          if (!window.confirm("Remove this message for everyone in the room?")) return;
+          remove.disabled = true;
+          const { error } = await client.from("room_messages")
+            .update({hidden_at:new Date().toISOString(),hidden_reason:"Removed by host"})
+            .eq("id",message.id).eq("room_id",roomId);
+          if (error) {
+            remove.disabled = false;
+            setText("chat-local-note", "Message could not be removed. " + (error.message || ""));
+            return;
+          }
+          appendMessage({...message,hidden_at:new Date().toISOString()},author);
+          setText("chat-local-note", "Message removed for everyone.");
+          renderMessageReports().catch(() => {});
+        });
+        actions.append(remove);
+      }
+      item.append(actions);
+    }
+    messageElements.set(message.id,item);
     chatBox.append(item);
-    while (chatBox.children.length > 60) chatBox.firstElementChild.remove();
+    while (chatBox.children.length > 60) {
+      const first = chatBox.firstElementChild;
+      if (first?.dataset?.messageId) messageElements.delete(first.dataset.messageId);
+      first?.remove();
+    }
     chatBox.scrollTop = chatBox.scrollHeight;
     const count = $("floating-chat-count");
     if (count) { count.hidden = false; count.textContent = String(seen.size); }
   };
 
   const loadMessages = async () => {
-    const { data, error } = await client.from("room_messages")
-      .select("id,room_id,sender_id,message,created_at")
-      .eq("room_id", roomId).order("created_at", {ascending:true}).limit(50);
+    const {data,error} = await client.from("room_messages")
+      .select("id,room_id,sender_id,message,created_at,hidden_at")
+      .eq("room_id",roomId).order("created_at",{ascending:true}).limit(50);
     if (error) throw error;
     const ids = [...new Set((data || []).map((item) => item.sender_id))];
     let names = {};
     if (ids.length) {
-      const { data: profiles } = await client.from("profiles").select("id,display_name").in("id", ids);
+      const {data:profiles} = await client.from("profiles").select("id,display_name").in("id",ids);
       (profiles || []).forEach((profile) => { names[profile.id] = profile.display_name; });
     }
-    (data || []).forEach((item) => appendMessage(item, names[item.sender_id] || (item.sender_id === currentUser.id ? "You" : "Viewer")));
+    (data || []).forEach((item) => appendMessage(item,names[item.sender_id] || (item.sender_id === currentUser.id ? "You" : "Viewer")));
   };
 
+  const renderMessageReports = async () => {
+    const list = $("room-message-reports");
+    if (!list || !isRoomHost) return;
+    list.textContent = "Loading reports…";
+    const {data:reports,error} = await client.from("room_message_reports")
+      .select("id,message_id,reporter_id,reason,details,created_at")
+      .eq("room_id",roomId).order("created_at",{ascending:false}).limit(30);
+    if (error) throw error;
+    list.replaceChildren();
+    if (!reports?.length) {
+      const empty = document.createElement("p");
+      empty.className = "host-room-hint";
+      empty.textContent = "No reports yet.";
+      list.append(empty);
+      setText("room-message-report-count","0");
+      return;
+    }
+    const messageIds = [...new Set(reports.map((r) => r.message_id))];
+    const reporterIds = [...new Set(reports.map((r) => r.reporter_id))];
+    const [{data:messages},{data:profiles}] = await Promise.all([
+      client.from("room_messages").select("id,message,hidden_at").in("id",messageIds),
+      client.from("profiles").select("id,display_name").in("id",reporterIds)
+    ]);
+    const messageById = new Map((messages || []).map((m) => [m.id,m]));
+    const names = new Map((profiles || []).map((p) => [p.id,p.display_name]));
+    reports.forEach((report) => {
+      const card = document.createElement("article");
+      card.className = "room-message-report";
+      const heading = document.createElement("strong");
+      heading.textContent = report.reason.replace(/_/g," ") + " · " + (names.get(report.reporter_id) || "Viewer");
+      const excerpt = document.createElement("p");
+      const message = messageById.get(report.message_id);
+      excerpt.textContent = message?.hidden_at ? "Message already removed." : (message?.message || "Message no longer available.");
+      const date = document.createElement("small");
+      date.textContent = new Date(report.created_at).toLocaleString();
+      card.append(heading,excerpt,date);
+      if (report.details) {
+        const details = document.createElement("p");
+        details.textContent = report.details;
+        card.append(details);
+      }
+      if (message && !message.hidden_at) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "button button-small button-outline";
+        remove.textContent = "Remove message";
+        remove.addEventListener("click",async () => {
+          if (!window.confirm("Remove this reported message for everyone?")) return;
+          remove.disabled = true;
+          const {error:hideError} = await client.from("room_messages")
+            .update({hidden_at:new Date().toISOString(),hidden_reason:"Removed after report"})
+            .eq("id",report.message_id).eq("room_id",roomId);
+          if (hideError) {
+            remove.disabled = false;
+            setText("room-message-report-feedback","Could not remove message: " + hideError.message);
+            return;
+          }
+          setText("room-message-report-feedback","Message removed for everyone.");
+          await renderMessageReports();
+        });
+        card.append(remove);
+      }
+      list.append(card);
+    });
+    setText("room-message-report-count",String(reports.length));
+  };
   const connect = async () => {
     try {
       currentUser = await getUser();
@@ -275,6 +413,7 @@ window.MOVIES_ROOM_BACKEND = true;
         .select("id,name,visibility,status,host_id,film_id,max_members").eq("id", roomId).maybeSingle();
       if (roomError) throw roomError;
       if (!room || room.visibility !== "public" || room.status !== "open") throw new Error("This public room is unavailable or has closed.");
+      isRoomHost = room.host_id === currentUser.id;
       if (room.host_id !== currentUser.id) {
         const { data: existingMembership, error: membershipReadError } = await client.from("room_members")
           .select("room_id").eq("room_id", roomId).eq("user_id", currentUser.id).maybeSingle();
@@ -304,6 +443,15 @@ window.MOVIES_ROOM_BACKEND = true;
             if (profile?.display_name) author = profile.display_name;
           }
           appendMessage(message, author);
+        })
+        .on("postgres_changes", {
+          event: "UPDATE", schema: "public", table: "room_messages", filter: "room_id=eq." + roomId
+        }, (payload) => {
+          const message = payload.new;
+          if (message.hidden_at) {
+            const existing = messageElements.get(message.id);
+            appendMessage(message, existing?.querySelector("strong")?.textContent || "Viewer");
+          }
         })
         .on("postgres_changes", {
           event: "INSERT", schema: "public", table: "room_members", filter: "room_id=eq." + roomId
@@ -387,7 +535,17 @@ window.MOVIES_ROOM_BACKEND = true;
       const hostTools = $("host-room-tools");
       const rosterSearch = $("room-participant-search");
       const refreshRoster = $("refresh-room-roster");
-      if (room.host_id === currentUser.id) hostTools?.removeAttribute("hidden");
+      if (isRoomHost) {
+        hostTools?.removeAttribute("hidden");
+        $("refresh-room-reports")?.addEventListener("click", async () => {
+          const button = $("refresh-room-reports");
+          button.disabled = true;
+          try { await renderMessageReports(); setText("room-message-report-feedback","Reports refreshed."); }
+          catch (error) { setText("room-message-report-feedback","Could not load reports. " + (error.message || "")); }
+          finally { button.disabled = false; }
+        });
+        renderMessageReports().catch((error) => setText("room-message-report-feedback","Reports could not be loaded. " + (error.message || "")));
+      }
       const applyRosterFilter = () => {
         const query = (rosterSearch?.value || "").trim().toLocaleLowerCase();
         roster?.querySelectorAll(".room-participant-row").forEach((row) => {
