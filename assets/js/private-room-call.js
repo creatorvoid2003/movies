@@ -64,6 +64,7 @@
   const closePeer = (id) => {
     const peer = peers.get(id);
     if (!peer) return;
+    if (peer.disconnectTimer) clearTimeout(peer.disconnectTimer);
     peer.pc.close();
     peer.tile?.remove();
     peers.delete(id);
@@ -85,7 +86,7 @@
     ]);
     const record = {
       pc, ...tile, transceivers, remoteStream: new MediaStream(),
-      pendingIce: earlyIce.get(id) || [], initiate
+      pendingIce: earlyIce.get(id) || [], initiate, disconnectTimer: null
     };
     earlyIce.delete(id);
     peers.set(id, record);
@@ -110,8 +111,19 @@
       if (event.candidate) send({ to: id, kind: "ice", candidate: event.candidate.toJSON() });
     };
     pc.onconnectionstatechange = () => {
-      if (["failed", "closed", "disconnected"].includes(pc.connectionState)) {
-        if (pc.connectionState !== "disconnected") closePeer(id);
+      if (pc.connectionState === "connected") {
+        if (record.disconnectTimer) clearTimeout(record.disconnectTimer);
+        record.disconnectTimer = null;
+      } else if (pc.connectionState === "disconnected") {
+        if (!record.disconnectTimer) {
+          record.disconnectTimer = setTimeout(() => {
+            closePeer(id);
+            setStatus("A room member's call connection was lost. They can rejoin the call.");
+          }, 12000);
+        }
+      } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        closePeer(id);
+        setStatus("A room member's call connection failed. They can rejoin the call.");
       }
     };
     for (const track of localStream?.getTracks() || []) {
@@ -200,9 +212,7 @@
       if (roomError || !room || room.visibility !== "private" || room.status !== "open") {
         throw new Error("This call is available only inside an open private room.");
       }
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser does not support camera and microphone access.");
-      localStream = window.MOVIES_LOCAL_MEDIA_STREAM || await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-      if (!localStream.getTracks().length) throw new Error("Turn on your camera or microphone first, then join the call.");
+      localStream = window.MOVIES_LOCAL_MEDIA_STREAM || new MediaStream();
       channel = client.channel("movies-private:" + roomId, {
         config: { private: true, broadcast: { self: false, ack: true } }
       }).on("broadcast", { event: "signal" }, ({ payload }) => {
@@ -217,7 +227,7 @@
       });
       joined = true;
       button.textContent = "Leave private call";
-      setStatus("Private call connected. Waiting for other members. Maximum 4 devices; network restrictions may prevent some connections.");
+      setStatus("You joined the private call. Camera and microphone stay off until you enable them. Maximum 4 devices; some networks may block direct connections.");
       await send({ kind: "hello" });
     } catch (error) {
       if (channel) await client.removeChannel(channel);
