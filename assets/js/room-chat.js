@@ -384,6 +384,24 @@ window.MOVIES_ROOM_BACKEND = true;
         });
       }
       const roster = $("room-participant-list");
+      const hostTools = $("host-room-tools");
+      const rosterSearch = $("room-participant-search");
+      const refreshRoster = $("refresh-room-roster");
+      if (room.host_id === currentUser.id) hostTools?.removeAttribute("hidden");
+      const applyRosterFilter = () => {
+        const query = (rosterSearch?.value || "").trim().toLocaleLowerCase();
+        roster?.querySelectorAll(".room-participant-row").forEach((row) => {
+          row.hidden = query && !row.dataset.search?.includes(query);
+        });
+      };
+      rosterSearch?.addEventListener("input", applyRosterFilter);
+      refreshRoster?.addEventListener("click", async () => {
+        refreshRoster.disabled = true;
+        setText("room-participant-feedback", "Refreshing participant list…");
+        try { await renderParticipants(); setText("room-participant-feedback", "Participant list is up to date."); }
+        catch (error) { setText("room-participant-feedback", "Could not refresh participants. " + (error.message || "")); }
+        finally { refreshRoster.disabled = false; }
+      });
       const renderParticipants = async () => {
         if (!roster) return;
         const { data: members, error: memberError } = await client.from("room_members")
@@ -410,8 +428,10 @@ window.MOVIES_ROOM_BACKEND = true;
         (members || []).forEach((member) => {
           const row = document.createElement("div");
           row.className = "room-participant-row";
+          const displayName = names[member.user_id] || (member.user_id === currentUser.id ? "You" : "Viewer");
+          row.dataset.search = (displayName + " " + member.member_role).toLocaleLowerCase();
           const label = document.createElement("span");
-          label.textContent = (names[member.user_id] || (member.user_id === currentUser.id ? "You" : "Viewer")) + (member.member_role === "host" ? " · Host" : "");
+          label.textContent = displayName + (member.member_role === "host" ? " · Host" : "");
           row.append(label);
           if (room.host_id === currentUser.id && member.member_role === "viewer" && member.user_id !== currentUser.id) {
             const activeMute = moderation.find((item) => item.user_id === member.user_id && item.action === "mute");
@@ -506,6 +526,7 @@ window.MOVIES_ROOM_BACKEND = true;
           roster.append(empty);
         }
         setText("room-participant-count", String(members?.length || 0) + " active");
+        applyRosterFilter();
         const blockedList = $("room-blocked-list");
         if (blockedList && room.host_id === currentUser.id) {
           blockedList.replaceChildren();
