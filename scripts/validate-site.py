@@ -66,7 +66,7 @@ def main():
             text=True,
         )
         if result.returncode:
-            failures.append(f"{script.relative_to(ROOT)}: JavaScript syntax check failed\\n{result.stderr}")
+            failures.append(f"{script.relative_to(ROOT)}: JavaScript syntax check failed\n{result.stderr}")
 
     def read(relative):
         path = ROOT / relative
@@ -84,7 +84,7 @@ def main():
 
     require(rooms, 'document.body.classList.add("public-room-mode")', "public room mode is explicit", failures)
     require(rooms, 'document.querySelector(".cinema-player")?.setAttribute("hidden", "")', "public room playback UI is hidden", failures)
-    require(rooms, 'room.visibility !== "private"', "private room access is distinguished", failures)
+    require(rooms, '["public","private"].includes(room.visibility)', "room access type is explicitly validated", failures)
     require(call, 'channel("movies-private:" + roomId', "private call uses room-scoped signalling", failures)
     require(call, 'config: { private: true', "private call Realtime channel is private", failures)
     require(call, 'room.visibility !== "private"', "private call verifies private-room visibility", failures)
@@ -100,7 +100,7 @@ def main():
         failures.append("Viewing room must load both private call and private playback modules.")
 
     if failures:
-        print("\\n".join(failures), file=sys.stderr)
+        print("\n".join(failures), file=sys.stderr)
         return 1
 
     print(f"PASS: checked {len(html_files)} HTML pages and {len(js_files)} JavaScript files.")
