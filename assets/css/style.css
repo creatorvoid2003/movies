@@ -1819,3 +1819,16 @@ html { scroll-behavior: smooth; }
   .film-actions .button { width: 100%; }
   .film-more { padding: 28px 22px; }
 }
+
+/* Live capacity in the public room directory */
+.public-room-card{align-items:stretch;min-height:142px}
+.public-room-card-details{flex:1;min-width:0}
+.room-capacity-copy{margin-top:.4rem!important}
+.room-capacity-track{height:6px;margin-top:.75rem;overflow:hidden;border-radius:99px;background:#ffffff18}
+.room-capacity-fill{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#28b9f3,#ff873e);transition:width .25s ease}
+.room-capacity-fill.is-full{background:#e76d67}
+.room-card-action{display:flex;align-items:center}
+.room-full-label{display:inline-flex;align-items:center;padding:.55rem .8rem;border:1px solid #e76d6770;border-radius:7px;color:#ffaaa5;font-size:.84rem;font-weight:700;white-space:nowrap}
+.room-directory-empty,.room-directory-note{grid-column:1/-1;color:var(--muted,#a8adbd)}
+#refresh-public-rooms:disabled{opacity:.6;cursor:wait}
+@media(max-width:560px){.room-card-action{width:100%}}
