@@ -155,7 +155,7 @@ The following are implemented in code or configured in the backend, but are **no
 ### Supabase security review notes
 
 - Public access to trigger-only functions and anonymous execution of room/admin helper functions has been removed.
-- Public film browsing uses a separate `anon` read policy that does not call admin helper functions.
+- Public film browsing uses a separate `anon` read policy that does not call admin helper functions. The `anon` role has been stripped of table privileges everywhere else; guests use the `authenticated` role after anonymous Auth sign-in.
 - The `user_roles` table intentionally has RLS enabled with no client-facing policies; role checks use a restricted helper.
 - Remaining SECURITY DEFINER helpers are used intentionally for RLS checks, room counts, and membership heartbeat cleanup. They must remain narrowly scoped and tested.
 - Supabase's leaked-password protection is currently disabled and should be enabled in the Auth security settings before a wider release.
@@ -168,7 +168,7 @@ The following are implemented in code or configured in the backend, but are **no
 - `scripts/validate-site.py` checks all local JavaScript syntax and local script/stylesheet references during deployment.
 
 ### Supabase
-- Auth: email sessions and anonymous guest sessions.
+- Auth: email sessions; public-room guest entry attempts Supabase anonymous Auth sessions. Anonymous Sign-Ins still need confirmation in project settings (the database currently shows no anonymous accounts).
 - Database: profiles, films, film drafts, rooms, room members, room messages, moderation, reports, watchlists, and playback state.
 - Realtime: room chat, room membership updates, playback state, and private-room Broadcast signaling.
 - Storage: private film and poster buckets.
