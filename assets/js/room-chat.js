@@ -505,7 +505,7 @@ window.MOVIES_ROOM_BACKEND = true;
         if (!privateMembership) throw new Error("This is a private room. Use its invitation link to join.");
         document.body.classList.add("private-room-mode");
         window.dispatchEvent(new Event("movies:private-room-ready"));
-        setText("voice-chat-status", "Private room access verified. Camera and microphone controls are local previews only; participant sharing is not connected yet.");
+        setText("voice-chat-status", "Private room access verified. Join the private call when ready; camera and microphone are shared only after you enable them.");
       }
       channel = client
         .channel("room-chat:" + roomId)
