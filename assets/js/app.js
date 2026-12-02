@@ -556,6 +556,7 @@ const setRoomMediaStatus = (label, state = "info") => {
 };
 const loadPublishedFilmPlayback = async () => {
   if (!requestedPublishedFilmId || !cinemaVideo) return;
+  if (document.body.classList.contains("public-room-mode")) return;
   const feedback = document.getElementById("cinema-player-feedback");
   const state = document.getElementById("watch-film-state");
   const setMessage = (message) => { if (feedback) feedback.textContent = message; };
@@ -571,6 +572,7 @@ const loadPublishedFilmPlayback = async () => {
     });
     const result = await response.json();
     if (!response.ok || !result.signedUrl) throw new Error(result.error || "This film is not available for public playback.");
+    if (document.body.classList.contains("public-room-mode")) return;
     isCloudPlayback = true;
     cinemaVideo.src = result.signedUrl;
     cinemaVideo.load();
@@ -588,6 +590,7 @@ const loadPublishedFilmPlayback = async () => {
 
 const loadPrivateDraftPlayback = async () => {
   if (!requestedDraftId || !cinemaVideo) return;
+  if (document.body.classList.contains("public-room-mode")) return;
   const feedback = document.getElementById("cinema-player-feedback");
   const state = document.getElementById("watch-film-state");
   const fileName = document.getElementById("cinema-file-name");
@@ -613,6 +616,7 @@ const loadPrivateDraftPlayback = async () => {
       .from("film-videos")
       .createSignedUrl(draft.storage_path, 21600);
     if (signedError || !signedData?.signedUrl) throw new Error("Supabase could not create a secure playback link. Check your account access and try again.");
+    if (document.body.classList.contains("public-room-mode")) return;
     isCloudPlayback = true;
     cinemaVideo.src = signedData.signedUrl;
     cinemaVideo.load();
