@@ -30,15 +30,28 @@ window.MOVIES_ROOM_BACKEND = true;
       return fragment.get("invite") || parsed.searchParams.get("invite") || "";
     } catch { return ""; }
   };
+  let guestSignInPromise = null;
   const getUser = async () => {
-    const { data, error } = await client.auth.getUser();
-    if (error) throw error;
-    if (data.user) return data.user;
-    const { data: guestData, error: guestError } = await client.auth.signInAnonymously({
-      options: { data: { display_name: "Guest" } }
-    });
-    if (guestError) throw new Error("Guest entry is not enabled yet. The site administrator must enable Anonymous Sign-Ins in Supabase.");
-    return guestData.user;
+    // getUser() returns AuthSessionMissingError when a visitor has no session.
+    // Read the optional session first so a first-time guest can reach anonymous sign-in.
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (sessionData.session?.user) return sessionData.session.user;
+
+    // The room directory and create form can request identity at the same time.
+    // Share one in-flight anonymous sign-in to avoid duplicate auth requests.
+    if (!guestSignInPromise) {
+      guestSignInPromise = client.auth.signInAnonymously({
+        options: { data: { display_name: "Guest" } }
+      }).then(({ data, error }) => {
+        if (error) throw new Error("Guest sign-in failed: " + error.message);
+        if (!data?.user) throw new Error("Guest sign-in completed without returning a user.");
+        return data.user;
+      }).finally(() => {
+        guestSignInPromise = null;
+      });
+    }
+    return guestSignInPromise;
   };
 
   if (roomForm) {
