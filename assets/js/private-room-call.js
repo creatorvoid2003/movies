@@ -79,28 +79,32 @@
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
     });
-    const record = { pc, ...tile, pendingIce: earlyIce.get(id) || [], initiate };
+    const transceivers = new Map([
+      ["audio", pc.addTransceiver("audio", { direction: "sendrecv" })],
+      ["video", pc.addTransceiver("video", { direction: "sendrecv" })]
+    ]);
+    const record = {
+      pc, ...tile, transceivers, remoteStream: new MediaStream(),
+      pendingIce: earlyIce.get(id) || [], initiate
+    };
     earlyIce.delete(id);
     peers.set(id, record);
 
-    pc.onnegotiationneeded = async () => {
-      if (!record.initiate || !joined || pc.signalingState !== "stable") return;
-      try {
-        const offer = await pc.createOffer();
-        if (pc.signalingState !== "stable") return;
-        await pc.setLocalDescription(offer);
-        await send({ to: id, kind: "offer", description: pc.localDescription });
-      } catch (error) {
-        setStatus("Could not update the private call connection: " + (error.message || "try again."));
-      }
-    };
     pc.ontrack = (event) => {
-      const [stream] = event.streams;
+      const stream = event.streams?.[0];
       if (stream) {
         record.video.srcObject = stream;
-        record.label.textContent = stream.getVideoTracks().length ? "LIVE" : "AUDIO CONNECTED";
-        record.video.play().catch(() => {});
+        record.label.textContent = stream.getVideoTracks().some((track) => track.readyState === "live")
+          ? "LIVE" : "AUDIO CONNECTED";
+      } else {
+        if (!record.remoteStream.getTracks().some((track) => track.id === event.track.id)) {
+          record.remoteStream.addTrack(event.track);
+        }
+        record.video.srcObject = record.remoteStream;
+        record.label.textContent = record.remoteStream.getVideoTracks().some((track) => track.readyState === "live")
+          ? "LIVE" : "AUDIO CONNECTED";
       }
+      record.video.play().catch(() => {});
     };
     pc.onicecandidate = (event) => {
       if (event.candidate) send({ to: id, kind: "ice", candidate: event.candidate.toJSON() });
@@ -110,7 +114,10 @@
         if (pc.connectionState !== "disconnected") closePeer(id);
       }
     };
-    localStream?.getTracks().forEach((track) => pc.addTrack(track, localStream));
+    for (const track of localStream?.getTracks() || []) {
+      const transceiver = transceivers.get(track.kind);
+      if (transceiver) await transceiver.sender.replaceTrack(track);
+    }
 
     if (initiate) {
       const offer = await pc.createOffer();
@@ -158,12 +165,6 @@
         peer.pendingIce.push(payload.candidate);
       } else {
         try { await peer.pc.addIceCandidate(payload.candidate); } catch (error) { setStatus("A network candidate could not be added."); }
-      }
-    } else if (payload.kind === "renegotiate" && peer?.initiate) {
-      if (peer.pc.signalingState === "stable") {
-        const offer = await peer.pc.createOffer();
-        await peer.pc.setLocalDescription(offer);
-        await send({ to: payload.from, kind: "offer", description: peer.pc.localDescription });
       }
     } else if (payload.kind === "bye") {
       closePeer(payload.from);
@@ -233,27 +234,12 @@
     const next = event.detail?.stream;
     if (!next || !joined) return;
     localStream = next;
-    peers.forEach(({ pc, initiate }, id) => {
-      const nextTracks = new Map(next.getTracks().map((track) => [track.kind, track]));
-      const senders = pc.getSenders();
-      const transceivers = pc.getTransceivers();
-      const kinds = new Set([
-        ...senders.map((sender) => sender.track?.kind).filter(Boolean),
-        ...transceivers.map((transceiver) => transceiver.receiver.track?.kind).filter(Boolean),
-        ...nextTracks.keys()
-      ]);
-      kinds.forEach((kind) => {
-        const sender = senders.find((item) =>
-          item.track?.kind === kind ||
-          (!item.track && transceivers.find((transceiver) => transceiver.sender === item)?.receiver.track?.kind === kind)
-        );
-        const track = nextTracks.get(kind) || null;
-        if (sender) {
-          sender.replaceTrack(track).catch(() => setStatus("Could not update your " + kind + " connection."));
-        } else if (track) {
-          pc.addTrack(track, next);
-          if (!initiate) send({ to: id, kind: "renegotiate" });
-        }
+    peers.forEach(({ transceivers }) => {
+      ["audio", "video"].forEach((kind) => {
+        const sender = transceivers.get(kind)?.sender;
+        if (!sender) return;
+        const track = next.getTracks().find((item) => item.kind === kind) || null;
+        sender.replaceTrack(track).catch(() => setStatus("Could not update your " + kind + " connection."));
       });
     });
   });
