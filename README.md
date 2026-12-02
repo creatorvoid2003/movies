@@ -547,3 +547,11 @@ The owner approved a multi-provider storage design:
 - GitHub Actions validation and GitHub Pages deployment passed for commit `229d843fa246e574bfcafad9361f93e4807237ed`.
 
 **Still not verified:** actual two-device WebRTC calling, guest sign-in, full end-to-end uploads/playback, and Android browser behavior. The validator checks source-level safeguards; it does not replace real browser tests.
+
+
+### 2026-12-02 — Camera and microphone handler consolidation
+
+- Found a duplicate-handler defect: the viewing room loaded both `app.js` and `local-media.js`, and both scripts registered camera/microphone click handlers.
+- Removed the obsolete local-only camera/microphone implementation from `app.js`. `local-media.js` is now the single owner of device permission requests, track state, and private-call media updates.
+- Updated the viewing-room cache version and extended the release validator to prevent the duplicate handlers from returning.
+- This removes duplicate device requests in the code path; a real permission and two-device call test is still required to confirm browser behavior.
