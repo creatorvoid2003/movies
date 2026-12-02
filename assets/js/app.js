@@ -145,19 +145,7 @@ if (filmDetailTitle) {
   }
 }
 
-const miniScreenToggle = document.getElementById("toggle-mini-screens");
-const miniScreenStrip = document.getElementById("private-video-strip");
-
-if (miniScreenToggle && miniScreenStrip) {
-  miniScreenToggle.addEventListener("click", () => {
-    const isVisible = !miniScreenStrip.hidden;
-    miniScreenStrip.hidden = isVisible;
-    miniScreenToggle.setAttribute("aria-expanded", String(!isVisible));
-    miniScreenToggle.textContent = isVisible ? "Show mini screens" : "Hide mini screens";
-  });
-}
-
-/* Camera and microphone controls are owned by local-media.js. Keep one handler per device. */
+/* Mini-screen controls are owned by local-media.js. */
 
 if (!window.MOVIES_ROOM_BACKEND) {
 // Browser-only room prototype. This is deliberately local and is not a live multi-user service.
