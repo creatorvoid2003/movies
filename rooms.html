@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/session-nav.js" defer></script>
-  <script src="assets/js/room-chat.js?v=20261202-2" defer></script>
+  <script src="assets/js/room-chat.js?v=20261202-5" defer></script>
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/motion.js?v=20261129-1" defer></script>
 </head>
@@ -58,12 +58,12 @@
         <div class="room-option-icon">⌁</div>
         <p class="eyebrow">ALREADY HAVE AN INVITE?</p>
         <h2>Join a room</h2>
-        <p class="room-option-description">Open the invitation link directly, or paste its room ID here.</p>
+        <p class="room-option-description">Open a private invitation link directly, or paste a public room ID or private invite link here.</p>
         <form id="join-room-form" class="room-form">
           <label>Room invitation code
             <input id="room-invite-code" type="text" maxlength="256" placeholder="Paste a room ID or private invite link" autocomplete="off" autocapitalize="off" required>
           </label>
-          <button class="button button-outline" type="submit">Join public room <span aria-hidden="true">→</span></button>
+          <button class="button button-outline" type="submit">Join room <span aria-hidden="true">→</span></button>
           <p class="room-form-feedback" id="join-room-feedback" role="status" aria-live="polite">No account needed. Guests can join while the room has space.</p>
         </form>
         <div class="room-privacy-note"><span>◇</span><p>Public rooms are open to everyone. Private rooms can only be entered with a valid invitation link.</p></div>
