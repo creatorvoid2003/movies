@@ -1,4 +1,4 @@
-/* Local camera and microphone preview. This does not transmit media to other participants. */
+/* Camera and microphone controls. Media is shared only after the user joins a private call. */
 (() => {
   const params = new URLSearchParams(window.location.search);
   const hasRoom = params.has("room");
@@ -65,7 +65,7 @@
         existing.forEach((track) => { track.stop(); stream.removeTrack(track); });
         update();
         window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
-        showStatus("Camera is off. Local preview only; nothing is being sent to other people.");
+        showStatus("Camera is off.");
       } else {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera access is not supported by this browser.");
         const cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
@@ -75,7 +75,7 @@
         });
         update();
         window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
-        showStatus("Camera preview is active on this device only. It is not being shared with room members.");
+        showStatus("Camera is active. It is shared with private-call members only while you are in a private call.");
       }
     } catch (error) {
       showStatus(explainError(error, "camera"));
@@ -95,7 +95,7 @@
         existing.forEach((track) => { track.stop(); stream.removeTrack(track); });
         update();
         window.dispatchEvent(new CustomEvent("movies:local-media-changed", { detail: { stream } }));
-        showStatus("Microphone is off. Local preview only; no audio is being sent to other people.");
+        showStatus("Microphone is off.");
       } else {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone access is not supported by this browser.");
         const microphoneStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
@@ -130,7 +130,7 @@
   });
 
   update();
-  showStatus("Camera and microphone are off. Turn them on to test your device. This preview is local only; media sharing is not connected yet.");
+  showStatus("Camera and microphone are off. Enable them when ready; media is shared only while you are in a private call.");
   };
   if (hasRoom) {
     if (document.body.classList.contains("private-room-mode")) startLocalPreview();
