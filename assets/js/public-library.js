@@ -57,7 +57,20 @@
       card.append(artwork, copy);
       grid.append(card);
     });
-    if (empty) empty.hidden = matches.length > 0;
+    if (empty) {
+      empty.hidden = matches.length > 0;
+      const heading = empty.querySelector("h3");
+      const note = empty.querySelector("p:not(.eyebrow)");
+      const action = empty.querySelector("a");
+      const noPublishedFilms = films.length === 0;
+      if (heading) heading.textContent = noPublishedFilms
+        ? "The screen is waiting for its first story."
+        : "No films match your search.";
+      if (note) note.textContent = noPublishedFilms
+        ? "Films published by an administrator in Movies Studio appear here."
+        : "Try another title or choose a different category to see more films.";
+      if (action) action.hidden = !noPublishedFilms;
+    }
     if (status) status.textContent = !films.length ? "No films have been published yet."
       : !matches.length ? "No films match this search or category."
       : matches.length + " published " + (matches.length === 1 ? "film" : "films") + " available.";
@@ -94,6 +107,32 @@
           return { ...film, poster_signed_url: null };
         }
       }));
+      const categoryRow = document.querySelector(".filter-row");
+      if (categoryRow) {
+        const categories = [...new Set(films.map((film) => String(film.category || "").trim()).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b));
+        categoryRow.replaceChildren();
+        const options = [{ label: "All films", value: "all" },
+          ...categories.map((category) => ({ label: category, value: category.toLowerCase() }))];
+        options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.className = "filter-chip" + (index === 0 ? " active" : "");
+          button.type = "button";
+          button.textContent = option.label;
+          button.dataset.filter = option.value;
+          button.setAttribute("aria-pressed", String(index === 0));
+          button.addEventListener("click", () => {
+            activeFilter = option.value;
+            [...categoryRow.querySelectorAll("[data-filter]")].forEach((item) => {
+              const selected = item === button;
+              item.classList.toggle("active", selected);
+              item.setAttribute("aria-pressed", String(selected));
+            });
+            render();
+          });
+          categoryRow.append(button);
+        });
+      }
       render();
     } catch (error) {
       if (status) status.textContent = "The public catalogue could not load. Please refresh in a moment.";
