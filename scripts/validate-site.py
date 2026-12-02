@@ -101,7 +101,7 @@ def main():
     require(upload, 'const BUCKET = "film-videos"', "Studio uploads target the private video bucket", failures)
     require(upload, "file.size <= 0", "empty video files are rejected", failures)
     require(upload, 'projectUrl.protocol !== "https:"', "Studio upload endpoint requires HTTPS", failures)
-    require(upload, '!/^ [a-z0-9-]+\\.supabase\\.co$/i.test(projectUrl.hostname)'.replace("!/^ ", "!/^"), "Studio upload hostname is validated", failures)
+    require(upload, '!/^[a-z0-9-]+\\.supabase\\.co$/i.test(projectUrl.hostname)', "Studio upload hostname is validated", failures)
     require(upload, 'retryDelays: [0, 3000, 5000, 10000, 20000]', "resumable uploads use bounded retry delays", failures)
     require(config, "publishableKey", "browser config uses a publishable key", failures)
     if "service_role" in config.lower():
