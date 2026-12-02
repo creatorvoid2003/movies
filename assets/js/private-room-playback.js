@@ -118,9 +118,10 @@
     if (started) return;
     started = true;
     try {
-      client = window.supabase.createClient(config.url, config.publishableKey, {
-        auth: { persistSession: true, autoRefreshToken: true }
+      client = window.moviesSupabase || window.supabase.createClient(config.url, config.publishableKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
+      window.moviesSupabase = client;
       const { data: userData, error: userError } = await client.auth.getUser();
       if (userError || !userData?.user) throw new Error("Your room session could not be verified.");
       user = userData.user;
