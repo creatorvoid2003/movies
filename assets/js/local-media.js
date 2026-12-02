@@ -1,7 +1,7 @@
 /* Local camera and microphone preview. This does not transmit media to other participants. */
 (() => {
   const params = new URLSearchParams(window.location.search);
-  if (params.has("room")) return;
+  const hasRoom = params.has("room");
 
   const cameraButton = document.getElementById("toggle-camera");
   const microphoneButton = document.getElementById("toggle-microphone");
@@ -10,7 +10,14 @@
   const stateLabel = document.getElementById("local-media-state");
   const status = document.getElementById("voice-chat-status");
   if (!cameraButton || !microphoneButton || !preview || !stateLabel) return;
+  const startLocalPreview = () => {
+    if (hasRoom && !document.body.classList.contains("private-room-mode")) return;
+    initializeLocalPreview();
+  };
 
+  const initializeLocalPreview = () => {
+  if (window.MOVIES_LOCAL_MEDIA_INITIALIZED) return;
+  window.MOVIES_LOCAL_MEDIA_INITIALIZED = true;
   let stream = new MediaStream();
   let cameraBusy = false;
   let microphoneBusy = false;
@@ -118,4 +125,11 @@
 
   update();
   showStatus("Camera and microphone are off. Turn them on to test your device. This preview is local only; media sharing is not connected yet.");
+  };
+  if (hasRoom) {
+    if (document.body.classList.contains("private-room-mode")) startLocalPreview();
+    else window.addEventListener("movies:private-room-ready", startLocalPreview, { once: true });
+  } else {
+    startLocalPreview();
+  }
 })();
