@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate local HTML assets and JavaScript syntax for the MOVIES static site."""
+"""Validate local site assets, page IDs, JavaScript syntax, and key privacy guards."""
 from html.parser import HTMLParser
 from pathlib import Path
 import subprocess
@@ -7,10 +7,9 @@ import sys
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET_ATTRIBUTES = {"src", "href"}
 
 
-class AssetParser(HTMLParser):
+class PageParser(HTMLParser):
     def __init__(self, page):
         super().__init__()
         self.page = page
@@ -24,7 +23,8 @@ class AssetParser(HTMLParser):
             if element_id in self.ids:
                 self.errors.append(f"{self.page.relative_to(ROOT)}: duplicate id={element_id}")
             self.ids.add(element_id)
-        for attribute in ASSET_ATTRIBUTES:
+
+        for attribute in ("src", "href"):
             value = values.get(attribute)
             if not value:
                 continue
@@ -32,20 +32,29 @@ class AssetParser(HTMLParser):
             path = parsed.path
             if not path or parsed.scheme or path.startswith("//"):
                 continue
-            if attribute == "href" and not path.lower().endswith(".css"):
+            suffix = Path(path).suffix.lower()
+            if suffix not in {".html", ".css", ".js"}:
                 continue
-            if attribute == "src" and not path.lower().endswith(".js"):
-                continue
-            target = (self.page.parent / path).resolve()
-            if not target.is_file():
+            if path.startswith("/"):
+                target = (ROOT / path.lstrip("/")).resolve()
+            else:
+                target = (self.page.parent / path).resolve()
+            if ROOT not in target.parents and target != ROOT:
+                self.errors.append(f"{self.page.relative_to(ROOT)}: asset escapes repository: {value}")
+            elif not target.is_file():
                 self.errors.append(f"{self.page.relative_to(ROOT)}: missing {attribute}={value}")
+
+
+def require(source, needle, label, failures):
+    if needle not in source:
+        failures.append(f"Missing required safeguard: {label} ({needle})")
 
 
 def main():
     failures = []
     html_files = sorted(ROOT.glob("*.html"))
     for page in html_files:
-        parser = AssetParser(page)
+        parser = PageParser(page)
         parser.feed(page.read_text(encoding="utf-8"))
         failures.extend(parser.errors)
 
@@ -57,15 +66,47 @@ def main():
             text=True,
         )
         if result.returncode:
-            failures.append(f"{script.relative_to(ROOT)}: JavaScript syntax check failed\n{result.stderr}")
+            failures.append(f"{script.relative_to(ROOT)}: JavaScript syntax check failed\\n{result.stderr}")
+
+    def read(relative):
+        path = ROOT / relative
+        if not path.is_file():
+            failures.append(f"Required source file is missing: {relative}")
+            return ""
+        return path.read_text(encoding="utf-8")
+
+    rooms = read("assets/js/room-chat.js")
+    call = read("assets/js/private-room-call.js")
+    playback = read("assets/js/private-room-playback.js")
+    upload = read("assets/js/studio-upload.js")
+    config = read("assets/js/supabase-config.js")
+    watch = read("watch.html")
+
+    require(rooms, 'document.body.classList.add("public-room-mode")', "public room mode is explicit", failures)
+    require(rooms, 'document.querySelector(".cinema-player")?.setAttribute("hidden", "")', "public room playback UI is hidden", failures)
+    require(rooms, 'room.visibility !== "private"', "private room access is distinguished", failures)
+    require(call, 'channel("movies-private:" + roomId', "private call uses room-scoped signalling", failures)
+    require(call, 'config: { private: true', "private call Realtime channel is private", failures)
+    require(call, 'room.visibility !== "private"', "private call verifies private-room visibility", failures)
+    require(call, 'client.from("room_members")', "private call checks room membership", failures)
+    require(playback, 'room.visibility !== "private"', "synced playback is restricted to private rooms", failures)
+    require(playback, 'client.from("room_members")', "synced playback checks room membership", failures)
+    require(upload, 'const MAX_BYTES = 50 * 1024 * 1024', "Studio upload ceiling is enforced", failures)
+    require(upload, 'const BUCKET = "film-videos"', "Studio uploads target the private video bucket", failures)
+    require(config, "publishableKey", "browser config uses a publishable key", failures)
+    if "service_role" in config.lower() or "service-role" in config.lower():
+        failures.append("A service-role key or marker must never appear in browser configuration.")
+    if "private-room-call.js" not in watch or "private-room-playback.js" not in watch:
+        failures.append("Viewing room must load both private call and private playback modules.")
 
     if failures:
-        print("\n".join(failures), file=sys.stderr)
+        print("\\n".join(failures), file=sys.stderr)
         return 1
 
     print(f"PASS: checked {len(html_files)} HTML pages and {len(js_files)} JavaScript files.")
-    print("PASS: local assets resolve and page IDs are unique.")
-    print("PASS: critical room privacy, private-call, playback, upload, and key-separation invariants hold.")
+    print("PASS: local HTML, CSS, and JavaScript references resolve; page IDs are unique.")
+    print("PASS: private-room signalling, membership checks, public playback separation, and upload limit were verified.")
+    print("PASS: browser configuration contains no service-role secret marker.")
     return 0
 
 
