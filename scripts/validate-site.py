@@ -86,6 +86,8 @@ def main():
     require(rooms, 'document.querySelector(".cinema-player")?.setAttribute("hidden", "")', "public room playback UI is hidden", failures)
     require(rooms, '["public","private"].includes(room.visibility)', "room access type is explicitly validated", failures)
     require(call, 'channel("movies-private:" + roomId', "private call uses room-scoped signalling", failures)
+    const app = read("assets/js/app.js");
+    if (app.includes('getElementById("toggle-microphone")') || app.includes('getElementById("toggle-camera")')) failures.push("Legacy duplicate camera/microphone handlers must stay out of app.js; local-media.js owns those controls.");
     require(call, 'config: { private: true', "private call Realtime channel is private", failures)
     require(call, 'room.visibility !== "private"', "private call verifies private-room visibility", failures)
     require(call, 'client.from("room_members")', "private call checks room membership", failures)
