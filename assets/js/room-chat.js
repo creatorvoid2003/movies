@@ -3,9 +3,10 @@ window.MOVIES_ROOM_BACKEND = true;
 (() => {
   const config = window.MOVIES_SUPABASE_CONFIG;
   if (!config || !window.supabase) return;
-  const client = window.supabase.createClient(config.url, config.publishableKey, {
+  const client = window.moviesSupabase || window.supabase.createClient(config.url, config.publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  window.moviesSupabase = client;
   const $ = (id) => document.getElementById(id);
   const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
   const roomForm = $("create-room-form");
