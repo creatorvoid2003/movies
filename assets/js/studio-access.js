@@ -27,7 +27,7 @@
     const heading = document.createElement("strong");
     heading.textContent = "Administrator access verified. ";
     status.append(heading, document.createTextNode(
-      "You can manage private film drafts and upload videos to secure cloud storage. Public publishing is not enabled."
+      "You can manage film drafts, upload videos privately, and publish films you are authorized to distribute."
     ));
   };
 
