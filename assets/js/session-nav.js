@@ -12,9 +12,10 @@
     actions.append(link);
   }
 
-  const client = window.supabase.createClient(config.url, config.publishableKey, {
+  const client = window.moviesSupabase || window.supabase.createClient(config.url, config.publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  window.moviesSupabase = client;
   let renderVersion = 0;
 
   const update = async (user) => {
