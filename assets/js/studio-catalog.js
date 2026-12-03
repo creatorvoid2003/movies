@@ -29,6 +29,13 @@
   window.moviesStudioPendingPoster = null;
   let posterPreviewUrl = null;
   let videoPreviewUrl = null;
+  const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+  const ALLOWED_VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "ogv", "ogg", "mov"]);
+  const isSupportedVideoFile = (file) => {
+    const extension = String(file?.name || "").split(".").pop()?.toLowerCase() || "";
+    return Boolean(file && Number.isFinite(file.size) && file.size > 0 &&
+      file.size <= MAX_VIDEO_BYTES && ALLOWED_VIDEO_EXTENSIONS.has(extension));
+  };
 
   const clearVideoPreview = () => {
     if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
@@ -45,9 +52,11 @@
     if (!uploadButton) return;
     const draft = drafts.find((item) => item.id === window.moviesStudioActiveDraftId);
     const alreadyUploaded = draft?.upload_status === "uploaded";
-    const hasFile = Boolean(window.moviesStudioPendingUpload?.file || videoInput?.files?.[0]);
-    uploadButton.disabled = busy || !window.moviesStudioActiveDraftId || alreadyUploaded || !hasFile;
-    uploadButton.textContent = alreadyUploaded ? "Video uploaded privately" : !window.moviesStudioActiveDraftId ? "Save a draft to enable upload" : hasFile ? "Upload video to cloud" : "Select a video to upload";
+    const selectedFile = window.moviesStudioPendingUpload?.file || videoInput?.files?.[0] || null;
+    const hasFile = Boolean(selectedFile);
+    const validFile = isSupportedVideoFile(selectedFile);
+    uploadButton.disabled = busy || !window.moviesStudioActiveDraftId || alreadyUploaded || !validFile;
+    uploadButton.textContent = alreadyUploaded ? "Video uploaded privately" : !window.moviesStudioActiveDraftId ? "Save a draft to enable upload" : !hasFile ? "Select a video to upload" : validFile ? "Upload video to cloud" : "Choose a supported video (max 50 MB)";
     if (uploadStatus && alreadyUploaded) uploadStatus.textContent = "This draft already has a private cloud video. Replacing videos is not enabled yet.";
     if (posterUploadButton) {
       const posterFile = window.moviesStudioPendingPoster?.file || posterInput?.files?.[0] || null;
@@ -376,6 +385,15 @@
       document.getElementById("studio-film-title").focus();
       return;
     }
+    if (file && !isSupportedVideoFile(file)) {
+      const extension = String(file.name || "").split(".").pop()?.toLowerCase() || "";
+      setFeedback(file.size > MAX_VIDEO_BYTES
+        ? "This video is larger than 50 MB. The current Free-plan project cannot accept it."
+        : !ALLOWED_VIDEO_EXTENSIONS.has(extension)
+          ? "Unsupported video format. Choose MP4, M4V, WebM, Ogg video or MOV."
+          : "The selected video is empty or its size could not be read. Choose it again.");
+      return;
+    }
     if (!existing && !file) {
       setFeedback("Choose a video file so its filename and basic metadata can be recorded. The file will not be uploaded.");
       return;
@@ -435,6 +453,13 @@
       ? (file.size / 1024).toFixed(0) + " KB"
       : (file.size / 1048576).toFixed(1) + " MB";
     if (filePreview) filePreview.textContent = "Selected: " + file.name + " · " + size;
+    if (file.size > MAX_VIDEO_BYTES) {
+      setFeedback("This video is larger than 50 MB. The current Free-plan project cannot accept it.");
+    } else if (!isSupportedVideoFile(file)) {
+      setFeedback("Unsupported or unreadable video. Choose MP4, M4V, WebM, Ogg video or MOV.");
+    } else {
+      setFeedback("Video selected and ready for draft preparation.");
+    }
     const metadata = document.getElementById("studio-file-metadata");
     if (metadata) {
       metadata.textContent = "File type: " + (file.type || "Unknown") + " · Ready to save as a cloud draft.";
