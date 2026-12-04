@@ -116,7 +116,8 @@ Keep this structure unless a clear need justifies a small, organized extension. 
 - [x] Distinct natural colour environments for Explore, Rooms, Cinema, and Studio.
 - [x] Shared destination trail linking the main site areas.
 - [x] Reduced-motion handling for the environmental animation.
-- [ ] This is an atmospheric CSS landscape, not a photorealistic globe or fully explorable 3D world. Do not describe it as a completed 3D planet.
+- [x] Home page has an interactive 3D Earth (Three.js `0.160.0` and free three-globe day/night textures, both loaded from jsDelivr at runtime): drag to rotate, zoom, real day/night boundary from the visitor's clock, and clickable pins that fly to Explore, Plaza (Rooms), Cinema, and Studio. Falls back to the CSS landscape if WebGL or a texture fails.
+- [ ] The 3D Earth is **not yet verified in a real browser** (the build sandbox could not reach the CDN). It has no clouds, terrain relief, or street-level detail, and the sun position ignores the equation of time. Pin locations are symbolic. Only the home page has it; other pages keep the CSS environment. Do not describe the whole site as a 3D world.
 - [ ] Visual inspection on a real Android device is still required; automated deployment checks do not prove the visual result on the owner's phone.
 
 ### Implemented in the repository
@@ -626,3 +627,12 @@ The owner approved a multi-provider storage design:
 - Preview errors are shown as local-preview limitations; they do not automatically block a supported file from being uploaded.
 - The browser still needs to support the selected codec/container to play the local preview. A successful upload is not proof that a published film can be played by viewers.
 - Automated validation now checks the MIME fallback and metadata capture code. Real Studio upload → publish → playback still requires a real signed-in admin test.
+
+
+### 2026-12-04 — Interactive 3D Earth on the home page
+
+- Added `assets/js/earth-globe.js` (ES module) and an import map in `index.html` that pins Three.js `0.160.0` from jsDelivr. Textures come from `three-globe@2.31.0` (`earth-day.jpg` 245 KB, `earth-night.jpg` 715 KB).
+- Day/night shading is computed from the device clock (no location access, no network request). Rendering pauses when the globe is off screen or the tab is hidden; pixel ratio is capped at 2; reduced-motion disables auto-rotation and the fly-to animation.
+- Pins are real links (keyboard and screen-reader reachable). A vertical swipe over the globe still scrolls the page.
+- `scripts/validate-site.py` now checks that the container and the pinned import map exist.
+- **Not verified:** rendering, performance on low-end Android phones, and texture loading, because the CDN was not reachable from the build sandbox. Needs an owner test on a real device. No SRI hashes were added (files could not be fetched to compute them).

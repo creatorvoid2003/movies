@@ -6,13 +6,20 @@
   <meta name="theme-color" content="#080b14">
   <meta name="description" content="A free virtual cinema where people can discover films and watch together.">
   <title>Movies — Watch Together</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261204-10">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261204-11">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/session-nav.js?v=20261202-2" defer></script>
   <script src="assets/js/app.js?v=20261202-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="assets/js/motion.js?v=20261204-10" defer></script>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+  <script type="module" src="assets/js/earth-globe.js?v=20261204-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -49,6 +56,7 @@
       </div>
       <div class="hero-visual" aria-label="A natural landscape surrounding the virtual cinema screen">
         <div class="visual-glow"></div>
+        <div class="earth-globe" id="earth-globe" role="group" aria-label="Interactive 3D Earth. Drag to rotate, pinch or scroll to zoom, and choose a pin to travel."></div>
         <div class="cinema-screen">
           <div class="screen-stars"></div><div class="screen-horizon"></div>
           <div class="screen-scene-sun"></div><div class="screen-scene-mountains"></div>
