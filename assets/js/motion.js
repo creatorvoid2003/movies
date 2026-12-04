@@ -1,5 +1,41 @@
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Shared world map: every screen is a destination in the same cinema world.
+  const pageName = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const worldLocation = ({
+    "index.html": "home", "library.html": "explore", "film.html": "explore",
+    "rooms.html": "plaza", "watch.html": "cinema", "admin.html": "studio",
+    "account.html": "home", "auth.html": "home"
+  })[pageName] || "home";
+  const worldClass = ({
+    home: "world-home", explore: "world-library", plaza: "world-rooms",
+    cinema: "world-watch", studio: "world-studio"
+  })[worldLocation] || "world-home";
+  document.body.classList.add("world-page", worldClass);
+  const siteHeader = document.querySelector(".site-header");
+  if (siteHeader && !document.querySelector(".world-trail")) {
+    const destinations = [
+      { id: "home", label: "Home", icon: "⌂", href: "index.html" },
+      { id: "explore", label: "Explore", icon: "✧", href: "library.html" },
+      { id: "plaza", label: "Plaza", icon: "◉", href: "rooms.html" },
+      { id: "cinema", label: "Cinema", icon: "▶", href: "watch.html" },
+      { id: "studio", label: "Studio", icon: "⌘", href: "admin.html" }
+    ];
+    const trail = document.createElement("nav");
+    trail.className = "world-trail";
+    trail.setAttribute("aria-label", "Explore world locations");
+    destinations.forEach(place => {
+      const link = document.createElement("a");
+      link.href = place.href;
+      link.innerHTML = '<span class="world-pin" aria-hidden="true"></span><span></span>';
+      link.querySelector(".world-pin").textContent = place.icon;
+      link.querySelector("span:last-child").textContent = place.label;
+      if (place.id === worldLocation) link.setAttribute("aria-current", "page");
+      trail.appendChild(link);
+    });
+    siteHeader.insertAdjacentElement("afterend", trail);
+  }
+
   const sceneButton = document.getElementById("scene-interact");
   const scene = document.querySelector(".anime-world");
   const sceneResponse = document.getElementById("scene-response");
