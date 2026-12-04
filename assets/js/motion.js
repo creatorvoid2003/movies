@@ -126,4 +126,25 @@
     }, { passive: true });
   }
 
+
+  // A calm, pointer-led sense of depth in the virtual lobby.
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const lobby = document.querySelector(".hero-home");
+    const screen = document.querySelector(".cinema-screen");
+    if (lobby && screen) {
+      let frame = 0;
+      lobby.addEventListener("pointermove", event => {
+        if (frame) return;
+        frame = window.requestAnimationFrame(() => {
+          const rect = lobby.getBoundingClientRect();
+          const px = (event.clientX - rect.left) / rect.width - .5;
+          const py = (event.clientY - rect.top) / rect.height - .5;
+          screen.style.transform = "rotateY(" + (-10 + px * 7).toFixed(2) + "deg) rotateX(" + (5 - py * 5).toFixed(2) + "deg) translateZ(32px)";
+          frame = 0;
+        });
+      });
+      lobby.addEventListener("pointerleave", () => { screen.style.transform = ""; });
+    }
+  }
+
 })();
