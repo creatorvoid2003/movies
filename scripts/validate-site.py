@@ -130,6 +130,9 @@ def main():
     require(motion, 'landscape.addEventListener("pointermove"', "landscape responds to pointer and touch movement", failures)
     require(motion, '"--parallax-x"', "landscape parallax uses layered depth values", failures)
     require(world_css, "TOUCH-RESPONSIVE LANDSCAPE", "touch-responsive depth styles are present", failures)
+    require(motion, 'className = "living-horizon"', "destination horizon layer is installed", failures)
+    require(motion, 'className = "living-terrain"', "destination terrain layer is installed", failures)
+    require(world_css, "DESTINATION HORIZONS", "distinct natural destination landscapes are styled", failures)
     require(world_css, "LIVING WORLD PASS", "cloud, sun, bird, and wind motion styles are present", failures);
     if "service_role" in config.lower():
         failures.append("A service-role key or marker must never appear in browser configuration.")
