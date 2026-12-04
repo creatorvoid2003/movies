@@ -595,3 +595,14 @@ The owner approved a multi-provider storage design:
 - Expanded the CI validator to guard guest sign-in fallback, hashed private invitations, public-room no-film behavior, the four-device private-call limit, and the admin-role table privilege migration.
 
 **Still required before calling the product 99% complete:** enable and test anonymous guest sign-in in Supabase Auth, complete a real Studio upload/publish/playback pass from a separate browser, and run the private call/playback on two devices. The current WebRTC setup uses STUN only and cannot guarantee connection on every network. These checks require live browser/device behavior and cannot be certified by static validation alone.
+
+
+### 2026-12-04 — Living world atmosphere
+
+- Added a shared atmosphere layer to all MOVIES destinations: slow cloud drift, soft sunlight, distant bird silhouettes, and wind moving the foreground grass.
+- Sky lighting responds to the visitor's device-local time (dawn, daytime, golden hour, dusk, and night) without requesting location or sending time data anywhere.
+- The homepage's existing scene interaction now gently increases the breeze and environmental motion while active.
+- Motion remains lightweight and respects the device's reduced-motion accessibility setting.
+- Corrected the Pages workflow to use the standard Pages artifact name expected by the deployment action after the previous custom-name attempt uploaded an artifact that the deploy step could not find.
+
+**Verification:** CI checks JavaScript syntax, required atmosphere hooks, and static safeguards. Actual visual quality and smoothness still require an Android browser check; these layers are atmospheric CSS, not photorealistic 3D terrain or a full 3D simulation.
