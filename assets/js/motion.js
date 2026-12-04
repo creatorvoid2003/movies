@@ -151,13 +151,51 @@
     });
   };
 
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.dataset.reveal = "visible";
-      observer.unobserve(entry.target);
+  // Show one pending node. GSAP drives the animation when it has loaded;
+  // otherwise the CSS transition on [data-reveal="visible"] does the work.
+  const showNode = (node) => {
+    if (node.dataset.reveal !== "pending") return;
+    const delay = parseFloat(node.style.getPropertyValue("--reveal-delay")) / 1000 || 0;
+    if (!window.gsap) {
+      node.dataset.reveal = "visible";
+      return;
+    }
+    node.style.transition = "none"; // stop the CSS transition fighting GSAP
+    window.gsap.fromTo(node,
+      { opacity: 0, y: 28, filter: "blur(3px)" },
+      {
+        opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, delay, ease: "power3.out",
+        onComplete: () => {
+          node.dataset.reveal = "visible";
+          window.gsap.set(node, { clearProps: "opacity,transform,filter" });
+          node.style.removeProperty("transition");
+        }
+      });
+  };
+
+  // Without IntersectionObserver there is nothing to wait for: show everything.
+  const observer = "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          showNode(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" })
+    : { observe: showNode, unobserve() {} };
+
+  // Failsafe: if the observer has not revealed what is on screen shortly after
+  // load, show it anyway so the page can never stay blank.
+  const revealVisibleFallback = () => {
+    document.querySelectorAll('[data-reveal="pending"]').forEach(node => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        showNode(node);
+        observer.unobserve?.(node);
+      }
     });
-  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+  };
+  window.addEventListener("load", () => window.setTimeout(revealVisibleFallback, 1500));
 
   reveal(document);
   const mutations = new MutationObserver(records => {
