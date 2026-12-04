@@ -15,9 +15,16 @@ class PageParser(HTMLParser):
         self.page = page
         self.errors = []
         self.ids = set()
+        self.script_sources = set()
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "script" and values.get("src"):
+            source = values["src"]
+            if source in self.script_sources:
+                self.errors.append(f"{self.page.relative_to(ROOT)}: duplicate script source={source}")
+            self.script_sources.add(source)
+
         element_id = values.get("id")
         if element_id:
             if element_id in self.ids:
@@ -81,6 +88,9 @@ def main():
     upload = read("assets/js/studio-upload.js")
     config = read("assets/js/supabase-config.js")
     watch = read("watch.html")
+    home = read("index.html")
+    motion = read("assets/js/motion.js")
+    world_css = read("assets/css/style.css")
     role_hardening = read("supabase/migrations/20261202195617_revoke_client_access_to_user_roles.sql")
 
     require(rooms, 'document.body.classList.add("public-room-mode")', "public room mode is explicit", failures)
@@ -110,6 +120,11 @@ def main():
     require(upload, '!/^[a-z0-9-]+\\.supabase\\.co$/i.test(projectUrl.hostname)', "Studio upload hostname is validated", failures)
     require(upload, 'retryDelays: [0, 3000, 5000, 10000, 20000]', "resumable uploads use bounded retry delays", failures)
     require(config, "publishableKey", "browser config uses a publishable key", failures)
+    require(home, 'class="hero hero-home earth-world"', "homepage uses the natural Earth landscape", failures)
+    if "anime-sky" in home or "anime-petal" in home:
+        failures.append("Homepage must not reintroduce the superseded anime sky or floating petals.")
+    require(motion, 'document.querySelector(".earth-world")', "natural landscape interaction is connected", failures)
+    require(world_css, "EARTHSCAPE PASS", "natural destination environments are defined", failures)
     if "service_role" in config.lower():
         failures.append("A service-role key or marker must never appear in browser configuration.")
     if "private-room-call.js" not in watch or "private-room-playback.js" not in watch:
@@ -125,6 +140,7 @@ def main():
     print("PASS: private-room signalling, membership checks, public playback separation, and upload limit were verified.")
     print("PASS: browser configuration contains no service-role secret marker.")
     print("PASS: Studio upload preflight, HTTPS endpoint, and bounded resumable retries were verified.")
+    print("PASS: duplicate script imports are rejected and the natural Earth scene is kept in place.")
     return 0
 
 
