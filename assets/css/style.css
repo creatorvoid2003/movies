@@ -2335,3 +2335,252 @@ body::after {
 @media(prefers-reduced-motion:reduce) {
   .anime-moon,.anime-cloud,.anime-light,.anime-petal { animation:none!important; }
 }
+
+
+/* MOVIES WORLD: shared atmosphere and connected location trail */
+body.world-page {
+  --world-glow: rgba(106, 121, 255, .18);
+  --world-glow-soft: rgba(71, 202, 230, .10);
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 12% 8%, var(--world-glow), transparent 34rem),
+    radial-gradient(ellipse at 88% 42%, var(--world-glow-soft), transparent 32rem),
+    #080b14;
+}
+body.world-page::before,
+body.world-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body.world-page::before {
+  opacity: .38;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #ffffffa8 50%, transparent 100%),
+    radial-gradient(1px 1px at 72% 28%, #ffffff88 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 43% 72%, #b7c7ff99 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 82%, #ffffff88 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 58%, #ffffff88 50%, transparent 100%);
+  background-size: 310px 270px, 390px 330px, 430px 370px, 350px 310px, 470px 420px;
+}
+body.world-page::after {
+  opacity: .13;
+  background-image: linear-gradient(#9db5ff12 1px, transparent 1px), linear-gradient(90deg, #9db5ff12 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+}
+body.world-library { --world-glow: rgba(155, 104, 255, .21); --world-glow-soft: rgba(79, 180, 255, .10); }
+body.world-rooms { --world-glow: rgba(255, 105, 175, .17); --world-glow-soft: rgba(114, 98, 255, .12); }
+body.world-watch { --world-glow: rgba(255, 166, 87, .17); --world-glow-soft: rgba(106, 121, 255, .11); }
+body.world-studio { --world-glow: rgba(76, 197, 255, .18); --world-glow-soft: rgba(143, 105, 255, .12); }
+body.world-account { --world-glow: rgba(95, 224, 190, .15); }
+body.world-auth { --world-glow: rgba(139, 119, 255, .18); }
+body.world-film { --world-glow: rgba(255, 179, 96, .17); }
+
+.world-trail {
+  position: relative;
+  z-index: 5;
+  width: min(var(--page-width), 92%);
+  min-height: 58px;
+  margin: 12px auto 0;
+  padding: 8px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.2vw, 25px);
+  overflow-x: auto;
+  border: 1px solid #9caaff24;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #111a2bd9, #17172ad9 55%, #111a2bd9);
+  box-shadow: 0 12px 35px #0003, inset 0 1px #ffffff0b;
+  scrollbar-width: none;
+  backdrop-filter: blur(18px);
+}
+.world-trail::-webkit-scrollbar { display: none; }
+.world-trail::before {
+  content: "WORLD ROUTE";
+  flex: 0 0 auto;
+  margin-right: 3px;
+  color: #8c9ac2;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.world-trail a {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #aeb7d2;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 650;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.world-trail a::after {
+  content: "";
+  position: absolute;
+  right: -15px;
+  width: 7px;
+  height: 1px;
+  background: #7381b45c;
+}
+.world-trail a:last-child::after { display: none; }
+.world-trail a:hover { color: #fff; background: #ffffff0c; transform: translateY(-2px); }
+.world-trail a[aria-current="page"] {
+  border-color: #9daaff55;
+  background: linear-gradient(135deg, #7487ff2b, #b38bff16);
+  color: #fff;
+  box-shadow: 0 0 22px #7185ff20, inset 0 1px #ffffff14;
+}
+.world-trail .world-pin {
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #9aa8d65c;
+  border-radius: 7px;
+  background: #ffffff0a;
+  color: #c4ceff;
+  font-size: 11px;
+}
+.world-trail a[aria-current="page"] .world-pin {
+  border-color: #aab7ff99;
+  background: #899aff30;
+  color: #fff;
+  box-shadow: 0 0 12px #8a9cff55;
+}
+.world-page .site-header {
+  border-bottom-color: #a8b8ff1a;
+  background: #080b14c9;
+  box-shadow: 0 10px 35px #0002;
+  backdrop-filter: blur(22px) saturate(135%);
+}
+.world-page .site-header .brand span { text-shadow: 0 0 18px #93a5ff; }
+.world-page .page-hero,
+.world-page .rooms-heading,
+.world-page .studio-heading,
+.world-page .profile-heading,
+.world-page .film-detail-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 78% 10%, var(--world-glow), transparent 27rem),
+    linear-gradient(180deg, #10182a88, transparent);
+}
+.world-page .page-hero::after,
+.world-page .rooms-heading::after {
+  content: "";
+  position: absolute;
+  right: 4%;
+  bottom: -115px;
+  width: 290px;
+  height: 210px;
+  border: 1px solid #a9baff20;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, #9baeff0a, transparent);
+  box-shadow: 0 -18px 65px var(--world-glow);
+  pointer-events: none;
+}
+.world-page .page-hero > *,
+.world-page .rooms-heading > * { position: relative; z-index: 1; }
+.world-page .room-option-card,
+.world-page .studio-panel,
+.world-page .account-panel,
+.world-page .auth-card,
+.world-page .room-sidebar,
+.world-page .catalog-empty,
+.world-page .profile-shortcut {
+  border-color: #a6b5ff30;
+  background-image: linear-gradient(145deg, #ffffff08, transparent 48%);
+  box-shadow: 0 18px 55px #0003, inset 0 1px #ffffff0b;
+}
+.world-page .room-option-card,
+.world-page .public-room-card,
+.world-page .studio-panel,
+.world-page .profile-shortcut,
+.world-page .auth-card,
+.world-page .account-panel,
+.world-page .catalog-empty,
+.world-page .film-card,
+.world-page .public-film-card {
+  transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+.world-page .room-option-card:active,
+.world-page .public-room-card:active,
+.world-page .studio-panel:active,
+.world-page .profile-shortcut:active,
+.world-page .auth-card:active,
+.world-page .account-panel:active,
+.world-page .film-card:active,
+.world-page .public-film-card:active {
+  transform: scale(.985);
+  border-color: #b2c0ff88;
+}
+.world-page .filter-chip,
+.world-page .button,
+.world-page input,
+.world-page select,
+.world-page textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+.world-page .filter-chip:focus-visible,
+.world-page a:focus-visible,
+.world-page button:focus-visible,
+.world-page input:focus-visible,
+.world-page select:focus-visible,
+.world-page textarea:focus-visible {
+  outline: 2px solid #a9b7ff;
+  outline-offset: 3px;
+}
+.world-page .video-stage {
+  border-color: #d3a87855;
+  background:
+    radial-gradient(ellipse at 50% 115%, #ffbb7b1e, transparent 48%),
+    radial-gradient(ellipse at 50% 0%, #889bff1a, transparent 55%),
+    #090e1c;
+  box-shadow: 0 25px 80px #0006, inset 0 0 55px #b4a0ff0a;
+}
+.world-page .room-preview-banner,
+.world-page .community-banner {
+  border: 1px solid #aab8ff33;
+  background:
+    radial-gradient(ellipse at 90% 20%, var(--world-glow), transparent 25rem),
+    linear-gradient(120deg, #141b31, #1b1830 58%, #111b2c);
+  box-shadow: 0 25px 70px #0003, inset 0 1px #ffffff12;
+}
+.world-page .site-footer { border-top-color: #9eafff24; }
+@media (max-width: 760px) {
+  .world-trail {
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 8px 5%;
+    justify-content: flex-start;
+    gap: 7px;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+  .world-trail::before { font-size: 7px; }
+  .world-trail a { padding: 5px 8px; font-size: 9px; }
+  .world-trail a::after { right: -7px; }
+  .world-page .page-hero::after,
+  .world-page .rooms-heading::after { right: -95px; opacity: .65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-trail a,
+  .world-page .room-option-card,
+  .world-page .public-room-card,
+  .world-page .studio-panel,
+  .world-page .profile-shortcut,
+  .world-page .auth-card,
+  .world-page .account-panel { transition: none; }
+}
