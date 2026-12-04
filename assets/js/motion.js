@@ -74,6 +74,26 @@
     });
   });
 
+  // Subtle 3D card tilt on desktop; touch devices keep their natural scroll behavior.
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const tiltTargets = ".step-card, .room-option-card, .studio-panel, .studio-metric, .profile-shortcut, .public-room-card, .auth-card, .account-panel, .panel";
+    document.querySelectorAll(tiltTargets).forEach(card => {
+      card.addEventListener("pointermove", event => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        card.style.setProperty("--tilt-x", (x * 4).toFixed(2) + "deg");
+        card.style.setProperty("--tilt-y", (-y * 3).toFixed(2) + "deg");
+        card.classList.add("motion-tilt");
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--tilt-x", "0deg");
+        card.style.setProperty("--tilt-y", "0deg");
+        card.classList.remove("motion-tilt");
+      });
+    });
+  }
+
   // Gentle poster depth follows the pointer on devices that support hover.
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     document.querySelectorAll(".public-film-card, .film-card").forEach(card => {
