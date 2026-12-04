@@ -3156,3 +3156,68 @@ body.world-film { --world-glow: rgba(218, 164, 105, .2); }
 @media (prefers-reduced-motion:reduce) {
   .earth-cloud { animation:none; }
 }
+
+
+/* LIVING WORLD PASS — quiet environmental motion across every destination. */
+body.world-page { position: relative; isolation: isolate; }
+.living-atmosphere {
+  --sun-height: 20%; --sun-side: 72%;
+  position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.13), transparent 55%), linear-gradient(180deg, rgba(255,255,255,.08), transparent 48%);
+}
+.living-sun {
+  position: absolute; top: var(--sun-height); left: var(--sun-side); width: clamp(58px, 8vw, 104px);
+  aspect-ratio: 1; border-radius: 50%; opacity: .76;
+  background: radial-gradient(circle at 36% 32%, #fffef0 0 12%, #fff1cb 44%, #e9c99a 76%);
+  box-shadow: 0 0 32px 8px rgba(255,245,211,.3), 0 0 120px 42px rgba(255,238,196,.2);
+  transform: translate(-50%,-50%); transition: top 8s ease, left 8s ease, opacity 2s ease, filter 2s ease;
+  animation: livingSunBreath 12s ease-in-out infinite alternate;
+}
+.living-moon {
+  position: absolute; top: 17%; left: 78%; width: clamp(35px, 5vw, 64px); aspect-ratio: 1;
+  border-radius: 50%; opacity: 0; background: radial-gradient(circle at 34% 30%, #fff 0 8%, #e8eee4 48%, #c7d4c5 78%);
+  box-shadow: 0 0 38px rgba(232,242,232,.42); transition: opacity 2s ease;
+}
+.living-cloud {
+  position: absolute; width: clamp(170px, 27vw, 390px); height: clamp(22px, 3.2vw, 42px);
+  border-radius: 50%; opacity: .48; background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.16));
+  filter: blur(8px); animation: livingCloudFloat 64s ease-in-out infinite alternate;
+}
+.living-cloud::before,.living-cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.living-cloud::before { width: 48%; height: 170%; top: -55%; left: 18%; }
+.living-cloud::after { width: 42%; height: 145%; top: -34%; right: 13%; }
+.cloud-a { top: 19%; left: -5%; }
+.cloud-b { top: 34%; right: -9%; opacity: .34; animation-delay: -22s; animation-duration: 82s; }
+.cloud-c { top: 10%; left: 42%; width: clamp(120px, 18vw, 260px); opacity: .22; animation-delay: -41s; animation-duration: 95s; }
+.living-bird { position: absolute; top: 28%; left: -8%; width: 25px; height: 12px; opacity: .32; animation: livingBirdFlight 38s linear infinite; }
+.living-bird::before,.living-bird::after { content: ""; position: absolute; top: 4px; width: 13px; height: 7px; border-top: 1.7px solid #35564a; border-radius: 70% 70% 0 0; }
+.living-bird::before { left: 0; transform: rotate(16deg); }
+.living-bird::after { right: 0; transform: rotate(-16deg); }
+.bird-b { top: 32%; animation-delay: -14s; animation-duration: 51s; transform: scale(.72); }
+.bird-c { top: 23%; animation-delay: -29s; animation-duration: 62s; transform: scale(.55); }
+.living-grass {
+  position: absolute; right: 0; bottom: -1%; left: 0; height: 13%; opacity: .17; transform-origin: bottom center;
+  background: repeating-linear-gradient(82deg, transparent 0 17px, rgba(42,91,55,.42) 18px 20px, transparent 21px 36px);
+  mask-image: linear-gradient(to top, #000, transparent 90%); animation: livingWind 7s ease-in-out infinite alternate;
+}
+body[data-dayphase="dawn"] .living-sun { filter: sepia(.18) saturate(.9); }
+body[data-dayphase="golden-hour"] .living-sun, body[data-dayphase="dusk"] .living-sun { filter: sepia(.35) saturate(1.25); }
+body[data-dayphase="night"] .living-sun { opacity: 0; }
+body[data-dayphase="night"] .living-moon { opacity: .78; }
+body[data-dayphase="night"] .living-atmosphere { background: linear-gradient(180deg, rgba(30,54,70,.12), rgba(34,52,48,.18)); }
+body.world-library .living-cloud { opacity: .55; }
+body.world-rooms .living-grass { opacity: .24; }
+body.world-watch .living-sun { opacity: .36; }
+body.world-studio .living-cloud { filter: blur(10px); }
+body.world-awake .living-cloud { animation-duration: 28s; opacity: .65; }
+body.world-awake .living-grass { animation-duration: 2.8s; opacity: .28; }
+body.world-awake .living-bird { animation-duration: 24s; opacity: .48; }
+@keyframes livingCloudFloat { from { translate: -2vw 0; } to { translate: 7vw 10px; } }
+@keyframes livingBirdFlight { 0% { left: -8%; translate: 0 0; } 50% { translate: 4vw -12px; } 100% { left: 108%; translate: 0 3px; } }
+@keyframes livingWind { from { transform: skewX(-1deg) translateX(-.5%); } to { transform: skewX(1.5deg) translateX(.5%); } }
+@keyframes livingSunBreath {
+  from { box-shadow: 0 0 28px 6px rgba(255,245,211,.24), 0 0 100px 35px rgba(255,238,196,.15); }
+  to { box-shadow: 0 0 38px 10px rgba(255,245,211,.34), 0 0 135px 48px rgba(255,238,196,.23); }
+}
+@media (max-width:760px) { .living-sun { width: 64px; } .living-cloud { filter: blur(11px); } .living-bird { opacity: .22; } .living-grass { height: 8%; } }
+@media (prefers-reduced-motion:reduce) { .living-sun,.living-cloud,.living-bird,.living-grass { animation: none !important; } .living-sun { transition: none; } }
