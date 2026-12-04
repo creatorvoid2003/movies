@@ -3307,3 +3307,20 @@ body.world-studio .living-terrain {
   .living-horizon { height:24%; }
   .living-terrain { height:13%; }
 }
+
+
+/* VISIBILITY FIX — keep the shared atmosphere above the body canvas, behind page content. */
+body > .living-atmosphere { z-index: 0; }
+body > .site-header,
+body > .world-trail,
+body > main,
+body > .site-footer { position: relative; z-index: 1; }
+.living-atmosphere { opacity: 1; }
+.living-cloud { opacity: .58; }
+.living-horizon { opacity: .48; }
+.living-terrain { opacity: .36; }
+@media (max-width: 760px) {
+  .living-cloud { opacity: .46; }
+  .living-horizon { opacity: .38; }
+  .living-terrain { opacity: .30; }
+}
