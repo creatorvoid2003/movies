@@ -2874,3 +2874,150 @@ body.world-film { --world-glow: rgba(218, 164, 105, .2); }
 @media (prefers-reduced-motion: reduce) {
   body.world-page::before { animation: none; }
 }
+
+
+/* EARTHSCAPE PASS: remove the illustrated anime motifs and give destinations
+   distinct natural climates while keeping the shared atmospheric world. */
+.world-page.earth-world {
+  background:
+    linear-gradient(180deg, #8fc4d7 0%, #c4e0df 42%, #dce8d1 72%, #8eae82 100%);
+}
+.world-page .earth-landscape {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 45%),
+    linear-gradient(180deg, rgba(120,184,207,.18), transparent 66%);
+}
+.earth-sun {
+  position: absolute;
+  top: 12%;
+  right: 13%;
+  width: clamp(74px, 10vw, 132px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fffbe7 0 15%, #f7e7b9 52%, #e9c99a 100%);
+  box-shadow: 0 0 55px rgba(255,244,203,.5), 0 0 150px rgba(255,239,196,.24);
+}
+.earth-cloud {
+  position: absolute;
+  width: 34vw;
+  min-width: 190px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.62);
+  filter: blur(17px);
+  animation: earthCloudTravel 52s ease-in-out infinite alternate;
+}
+.earth-cloud::before,.earth-cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.earth-cloud::before { width: 55%; height: 140%; left: 18%; top: -35%; }
+.earth-cloud::after { width: 48%; height: 115%; right: 12%; top: -22%; }
+.earth-cloud-one { top: 24%; left: -8%; }
+.earth-cloud-two { top: 42%; right: -10%; opacity: .48; animation-delay: -19s; animation-duration: 68s; }
+.earth-mountain {
+  position: absolute;
+  right: -8%;
+  bottom: 0;
+  left: -8%;
+  height: 35%;
+  transform-origin: bottom;
+}
+.earth-mountain-back {
+  background: linear-gradient(160deg, #9db5a1, #63866f 75%);
+  clip-path: polygon(0 72%, 12% 45%, 22% 61%, 38% 12%, 49% 58%, 63% 25%, 76% 64%, 88% 38%, 100% 68%, 100% 100%, 0 100%);
+  opacity: .8;
+}
+.earth-mountain-front {
+  height: 23%;
+  background: linear-gradient(180deg, #6d946d, #426e52);
+  clip-path: polygon(0 55%, 12% 35%, 25% 62%, 39% 22%, 55% 58%, 70% 30%, 84% 59%, 100% 38%, 100% 100%, 0 100%);
+}
+.earth-forest {
+  position: absolute;
+  right: -4%;
+  bottom: -2%;
+  left: -4%;
+  height: 12%;
+  background: repeating-linear-gradient(82deg, transparent 0 20px, rgba(32,83,53,.52) 21px 25px, transparent 26px 43px),
+              linear-gradient(180deg, transparent, rgba(38,89,54,.35));
+  clip-path: polygon(0 35%, 4% 12%, 8% 40%, 13% 5%, 18% 42%, 23% 10%, 29% 46%, 35% 14%, 41% 42%, 47% 4%, 53% 40%, 59% 12%, 65% 45%, 71% 8%, 77% 40%, 83% 12%, 89% 44%, 95% 10%, 100% 38%, 100% 100%, 0 100%);
+}
+.world-page .earth-world .hero-copy,
+.world-page .earth-world .hero-visual,
+.world-page .earth-world .hero-index { z-index: 1; }
+.world-page .earth-world .cinema-screen {
+  border: 1px solid rgba(255,255,255,.86);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 72% 22%, #fff2c9 0 7%, transparent 7.5%),
+    linear-gradient(180deg, #85b8d0 0 38%, #e5c99f 39% 54%, #789b78 55% 100%);
+  box-shadow: 0 30px 75px rgba(35,76,57,.28), inset 0 0 0 5px rgba(255,255,255,.22);
+}
+.world-page .earth-world .screen-stars { display: none; }
+.world-page .earth-world .screen-horizon {
+  inset: auto -8% -1% -8%;
+  height: 43%;
+  border-radius: 48% 48% 0 0;
+  background: linear-gradient(160deg,#91aa83,#426b50);
+}
+.world-page .earth-world .screen-scene-sun {
+  top: 13%;
+  left: 65%;
+  width: 13%;
+  background: radial-gradient(circle at 35% 30%, #fffce6, #f1d8a4 72%, #e6bd8c);
+  box-shadow: 0 0 34px rgba(255,237,190,.75);
+}
+.world-page .earth-world .screen-scene-mountains {
+  height: 44%;
+  background: linear-gradient(160deg,#829b83,#355d49);
+  clip-path: polygon(0 74%,18% 31%,31% 67%,49% 12%,69% 70%,83% 35%,100% 74%,100% 100%,0 100%);
+}
+.world-page .earth-world .scene-interact {
+  color: #234a37;
+  border-color: rgba(58,111,73,.38);
+  background: rgba(246,251,241,.8);
+  box-shadow: 0 8px 24px rgba(37,82,52,.14), inset 0 1px #fff;
+}
+.world-page .earth-world .scene-response { color: #466d55; }
+.world-page .world-trail { position: relative; }
+.world-page.world-library {
+  background: linear-gradient(180deg,#83c4d8 0%,#d2e9e4 43%,#a9c89b 100%);
+}
+.world-page.world-rooms {
+  background: linear-gradient(180deg,#9bc9d5 0%,#e6e4c9 48%,#b9c99a 100%);
+}
+.world-page.world-watch {
+  background: linear-gradient(180deg,#273f46 0%,#1c302e 48%,#0e1c1a 100%);
+}
+.world-page.world-studio {
+  background: linear-gradient(180deg,#b6d6df 0%,#dfead9 48%,#b4c99f 100%);
+}
+.world-page.world-watch .site-header,
+.world-page.world-watch .world-trail {
+  background: rgba(235,244,233,.9);
+}
+.world-page.world-watch .page-hero,
+.world-page.world-watch .watch-page { color: #f0f5ed; }
+.world-page.world-watch .room-topline h1 { color: #f0f5ed; }
+.world-page.world-watch .room-topline .eyebrow { color: #c6d9c2; }
+@keyframes earthCloudTravel {
+  from { transform: translate3d(-2%,0,0); }
+  to { transform: translate3d(8%,7px,0); }
+}
+@media (max-width:760px) {
+  .earth-sun { top: 7%; right: 8%; width: 76px; }
+  .earth-cloud { height: 34px; filter: blur(13px); }
+  .earth-mountain-back { height: 27%; }
+  .earth-mountain-front { height: 18%; }
+  .earth-forest { height: 9%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .earth-cloud { animation: none; }
+}
