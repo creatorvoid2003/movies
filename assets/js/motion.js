@@ -1,5 +1,16 @@
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sceneButton = document.getElementById("scene-interact");
+  const scene = document.querySelector(".anime-world");
+  const sceneResponse = document.getElementById("scene-response");
+  if (sceneButton && scene && sceneResponse) {
+    sceneButton.addEventListener("click", () => {
+      const awake = scene.classList.toggle("scene-awake");
+      sceneButton.setAttribute("aria-pressed", String(awake));
+      sceneButton.querySelector(".scene-interact-label").textContent = awake ? "Close the scene" : "Touch to interact";
+      sceneResponse.textContent = awake ? "The world responds. Your story begins here." : "The portal is waiting for your touch.";
+    });
+  }
   if (reduceMotion) return;
 
   document.documentElement.classList.add("motion-ready");
