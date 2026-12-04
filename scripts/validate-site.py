@@ -125,6 +125,9 @@ def main():
         failures.append("Homepage must not reintroduce the superseded anime sky or floating petals.")
     require(motion, 'document.querySelector(".earth-world")', "natural landscape interaction is connected", failures)
     require(world_css, "EARTHSCAPE PASS", "natural destination environments are defined", failures)
+    require(motion, "living-atmosphere", "shared living atmosphere is installed on every page", failures);
+    require(motion, "setDayPhase", "local-time sky cycle is connected without location access", failures);
+    require(world_css, "LIVING WORLD PASS", "cloud, sun, bird, and wind motion styles are present", failures);
     if "service_role" in config.lower():
         failures.append("A service-role key or marker must never appear in browser configuration.")
     if "private-room-call.js" not in watch or "private-room-playback.js" not in watch:
@@ -141,6 +144,7 @@ def main():
     print("PASS: browser configuration contains no service-role secret marker.")
     print("PASS: Studio upload preflight, HTTPS endpoint, and bounded resumable retries were verified.")
     print("PASS: duplicate script imports are rejected and the natural Earth scene is kept in place.")
+    print("PASS: shared atmosphere, local-time lighting, cloud drift, birds, and wind layers are present.")
     return 0
 
 
