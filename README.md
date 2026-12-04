@@ -606,3 +606,14 @@ The owner approved a multi-provider storage design:
 - Corrected the Pages workflow to use the standard Pages artifact name expected by the deployment action after the previous custom-name attempt uploaded an artifact that the deploy step could not find.
 
 **Verification:** CI checks JavaScript syntax, required atmosphere hooks, and static safeguards. Actual visual quality and smoothness still require an Android browser check; these layers are atmospheric CSS, not photorealistic 3D terrain or a full 3D simulation.
+
+
+### 2026-12-04 — Destination landscapes and touch depth
+
+- Added a shared distant horizon and terrain layer to the atmosphere on every page.
+- Gave Explore, Plaza, Cinema, and Studio distinct natural landscape treatments while keeping the same shared sky and navigation world.
+- Kept the added layers decorative, non-interactive, and lightweight; the homepage parallax remains limited to the actual homepage landscape.
+- Extended CI to check that destination horizon and terrain layers remain connected.
+- Updated all eight pages to load the current atmosphere script.
+
+**Verification:** GitHub Actions checks the source, references, and JavaScript syntax. This remains layered CSS scenery rather than a full 3D globe. Android visual inspection and real user-flow tests are still required.
