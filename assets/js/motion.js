@@ -38,6 +38,17 @@
   };
   setDayPhase();
 
+  // Give each destination its own distant natural horizon while keeping one
+  // continuous atmosphere layer shared across the site.
+  const horizon = document.createElement("span");
+  horizon.className = "living-horizon";
+  horizon.setAttribute("aria-hidden", "true");
+  const terrain = document.createElement("span");
+  terrain.className = "living-terrain";
+  terrain.setAttribute("aria-hidden", "true");
+  atmosphere.append(horizon, terrain);
+
+
   const siteHeader = document.querySelector(".site-header");
   if (siteHeader && !document.querySelector(".world-trail")) {
     const destinations = [
