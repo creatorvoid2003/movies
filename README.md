@@ -102,12 +102,22 @@ movies/
 
 Keep this structure unless a clear need justifies a small, organized extension. Add new modules in descriptive folders rather than allowing one script to become unmaintainable.
 
-## 5. Current implementation status — checked 2026-12-02
+## 5. Current implementation status — checked 2026-12-04
 
 **Live site:** https://creatorvoid2003.github.io/movies/  
 **Repository:** https://github.com/creatorvoid2003/movies  
 **Backend:** Supabase project `whyguixombtnvfullffz`  
 **Hosting:** GitHub Pages; no paid hosting dependency.
+
+### Natural world design — visual progress checked 2026-12-04
+
+- [x] Shared natural colour palette and atmospheric sky across the site's destinations.
+- [x] Drifting cloud layers, sunlight, distant mountain ridges, and forest silhouettes on the home environment.
+- [x] Distinct natural colour environments for Explore, Rooms, Cinema, and Studio.
+- [x] Shared destination trail linking the main site areas.
+- [x] Reduced-motion handling for the environmental animation.
+- [ ] This is an atmospheric CSS landscape, not a photorealistic globe or fully explorable 3D world. Do not describe it as a completed 3D planet.
+- [ ] Visual inspection on a real Android device is still required; automated deployment checks do not prove the visual result on the owner's phone.
 
 ### Implemented in the repository
 
