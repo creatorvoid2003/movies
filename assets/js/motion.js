@@ -12,6 +12,32 @@
     cinema: "world-watch", studio: "world-studio"
   })[worldLocation] || "world-home";
   document.body.classList.add("world-page", worldClass);
+
+  // Add one shared, lightweight atmosphere layer to every destination.
+  const atmosphere = document.createElement("div");
+  atmosphere.className = "living-atmosphere";
+  atmosphere.setAttribute("aria-hidden", "true");
+  ["living-sun", "living-moon", "living-cloud cloud-a", "living-cloud cloud-b",
+   "living-cloud cloud-c", "living-bird bird-a", "living-bird bird-b",
+   "living-bird bird-c", "living-grass"].forEach(classNames => {
+    const layer = document.createElement("span");
+    layer.className = classNames;
+    atmosphere.appendChild(layer);
+  });
+  document.body.prepend(atmosphere);
+
+  // Use device-local time only; no location permission or network request.
+  const setDayPhase = () => {
+    const hour = new Date().getHours();
+    const phase = hour < 6 ? "night" : hour < 9 ? "dawn" :
+      hour < 16 ? "day" : hour < 19 ? "golden-hour" : hour < 21 ? "dusk" : "night";
+    document.body.dataset.dayphase = phase;
+    const sunProgress = Math.max(0, Math.min(1, (hour - 6) / 13));
+    atmosphere.style.setProperty("--sun-height", (13 + Math.sin(sunProgress * Math.PI) * 27) + "%");
+    atmosphere.style.setProperty("--sun-side", (8 + sunProgress * 72) + "%");
+  };
+  setDayPhase();
+
   const siteHeader = document.querySelector(".site-header");
   if (siteHeader && !document.querySelector(".world-trail")) {
     const destinations = [
@@ -42,6 +68,7 @@
   if (sceneButton && scene && sceneResponse) {
     sceneButton.addEventListener("click", () => {
       const awake = scene.classList.toggle("scene-awake");
+      document.body.classList.toggle("world-awake", awake);
       sceneButton.setAttribute("aria-pressed", String(awake));
       sceneButton.querySelector(".scene-interact-label").textContent = awake ? "Close the scene" : "Touch to interact";
       sceneResponse.textContent = awake ? "The landscape comes alive. Choose where your story goes next." : "The world is waiting for you to explore.";
