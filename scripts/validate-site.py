@@ -127,6 +127,9 @@ def main():
     require(world_css, "EARTHSCAPE PASS", "natural destination environments are defined", failures)
     require(motion, "living-atmosphere", "shared living atmosphere is installed on every page", failures);
     require(motion, "setDayPhase", "local-time sky cycle is connected without location access", failures);
+    require(motion, 'landscape.addEventListener("pointermove"', "landscape responds to pointer and touch movement", failures)
+    require(motion, '"--parallax-x"', "landscape parallax uses layered depth values", failures)
+    require(world_css, "TOUCH-RESPONSIVE LANDSCAPE", "touch-responsive depth styles are present", failures)
     require(world_css, "LIVING WORLD PASS", "cloud, sun, bird, and wind motion styles are present", failures);
     if "service_role" in config.lower():
         failures.append("A service-role key or marker must never appear in browser configuration.")
