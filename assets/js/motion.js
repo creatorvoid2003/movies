@@ -74,6 +74,45 @@
       sceneResponse.textContent = awake ? "The landscape comes alive. Choose where your story goes next." : "The world is waiting for you to explore.";
     });
   }
+  // Let the homepage landscape respond gently to pointer and touch movement.
+  // This is a small layered parallax effect, not a camera or a full 3D scene.
+  const landscape = document.querySelector(".earth-world");
+  if (landscape && !reduceMotion) {
+    const depthLayers = [
+      [".earth-sun", 0.18],
+      [".earth-cloud-one", 0.32],
+      [".earth-cloud-two", 0.24],
+      [".earth-mountain-back", 0.48],
+      [".earth-mountain-front", 0.72],
+      [".earth-forest", 0.9]
+    ].map(([selector, depth]) => [landscape.querySelector(selector), depth])
+      .filter(([element]) => element);
+    let parallaxFrame = 0;
+    const moveLandscape = event => {
+      const bounds = landscape.getBoundingClientRect();
+      const x = Math.max(-0.5, Math.min(0.5, (event.clientX - bounds.left) / bounds.width - 0.5));
+      const y = Math.max(-0.5, Math.min(0.5, (event.clientY - bounds.top) / bounds.height - 0.5));
+      if (parallaxFrame) return;
+      parallaxFrame = window.requestAnimationFrame(() => {
+        depthLayers.forEach(([element, depth]) => {
+          element.style.setProperty("--parallax-x", (x * depth * -22).toFixed(1) + "px");
+          element.style.setProperty("--parallax-y", (y * depth * -12).toFixed(1) + "px");
+        });
+        parallaxFrame = 0;
+      });
+    };
+    const resetLandscape = () => {
+      depthLayers.forEach(([element]) => {
+        element.style.setProperty("--parallax-x", "0px");
+        element.style.setProperty("--parallax-y", "0px");
+      });
+    };
+    landscape.addEventListener("pointermove", moveLandscape, { passive: true });
+    landscape.addEventListener("pointerleave", resetLandscape, { passive: true });
+    landscape.addEventListener("pointerup", resetLandscape, { passive: true });
+    landscape.addEventListener("pointercancel", resetLandscape, { passive: true });
+  }
+
   if (reduceMotion) return;
 
   document.documentElement.classList.add("motion-ready");
