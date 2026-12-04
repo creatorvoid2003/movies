@@ -3221,3 +3221,24 @@ body.world-awake .living-bird { animation-duration: 24s; opacity: .48; }
 }
 @media (max-width:760px) { .living-sun { width: 64px; } .living-cloud { filter: blur(11px); } .living-bird { opacity: .22; } .living-grass { height: 8%; } }
 @media (prefers-reduced-motion:reduce) { .living-sun,.living-cloud,.living-bird,.living-grass { animation: none !important; } .living-sun { transition: none; } }
+
+
+/* TOUCH-RESPONSIVE LANDSCAPE — subtle depth follows a finger or pointer. */
+.world-page .earth-sun,
+.world-page .earth-cloud,
+.world-page .earth-mountain,
+.world-page .earth-forest {
+  translate: var(--parallax-x, 0px) var(--parallax-y, 0px);
+  transition: translate 420ms cubic-bezier(.2,.7,.2,1);
+  will-change: translate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-page .earth-sun,
+  .world-page .earth-cloud,
+  .world-page .earth-mountain,
+  .world-page .earth-forest {
+    translate: none;
+    transition: none;
+    will-change: auto;
+  }
+}
