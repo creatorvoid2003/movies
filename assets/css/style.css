@@ -2584,3 +2584,293 @@ body.world-film { --world-glow: rgba(255, 179, 96, .17); }
   .world-page .auth-card,
   .world-page .account-panel { transition: none; }
 }
+
+
+/* SECOND EARTH: natural planetary atmosphere across every MOVIES destination */
+:root {
+  color-scheme: light;
+  --bg: #dce9e4;
+  --surface: rgba(247, 250, 245, .88);
+  --panel: rgba(239, 246, 239, .92);
+  --border: rgba(63, 103, 87, .22);
+  --border-strong: rgba(49, 91, 75, .38);
+  --text: #18372f;
+  --soft: #34584b;
+  --muted: #60796c;
+  --accent: #287b5a;
+  --accent-hover: #1e6548;
+  --accent-fg: #246c50;
+  --accent-ring: rgba(40, 123, 90, .22);
+  --shadow: 0 10px 35px rgba(30, 67, 51, .13);
+}
+body.world-page {
+  color-scheme: light;
+  color: #19392f;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(255,255,255,.98) 0, rgba(226,241,242,.76) 23%, transparent 52%),
+    linear-gradient(180deg, #a8d3e1 0%, #d5e9e4 32%, #dbe8cf 62%, #9ab58d 100%);
+  --world-glow: rgba(111, 171, 183, .2);
+  --world-glow-soft: rgba(129, 164, 109, .18);
+}
+body.world-page::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 32% 10% at 12% 16%, rgba(255,255,255,.72), transparent 70%),
+    radial-gradient(ellipse 27% 8% at 76% 23%, rgba(255,255,255,.62), transparent 72%),
+    radial-gradient(ellipse 36% 12% at 45% 51%, rgba(255,255,255,.42), transparent 74%),
+    radial-gradient(ellipse 22% 8% at 92% 69%, rgba(255,255,255,.48), transparent 75%);
+  background-size: 1250px 650px, 1100px 620px, 1400px 760px, 1000px 600px;
+  background-repeat: repeat;
+  filter: blur(12px);
+  animation: earthCloudDrift 100s linear infinite alternate;
+}
+body.world-page::after {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 52% 18% at 5% 100%, #527c59 0 38%, transparent 39%),
+    radial-gradient(ellipse 55% 21% at 45% 105%, #70936b 0 39%, transparent 40%),
+    radial-gradient(ellipse 48% 19% at 100% 104%, #416f58 0 40%, transparent 41%),
+    linear-gradient(180deg, transparent 72%, rgba(80,125,91,.12) 86%, rgba(45,91,63,.2) 100%);
+  background-repeat: no-repeat;
+  background-size: 75% 42%, 80% 45%, 70% 42%, 100% 100%;
+  background-position: left bottom, center bottom, right bottom, center;
+  mask-image: linear-gradient(to bottom, transparent 45%, black 100%);
+}
+@keyframes earthCloudDrift {
+  from { transform: translate3d(-1.5%,0,0); }
+  to { transform: translate3d(1.5%,1%,0); }
+}
+body.world-library { --world-glow: rgba(74, 151, 164, .2); --world-glow-soft: rgba(108, 151, 94, .2); }
+body.world-rooms { --world-glow: rgba(202, 167, 113, .2); --world-glow-soft: rgba(88, 143, 116, .18); }
+body.world-watch { --world-glow: rgba(218, 154, 92, .22); --world-glow-soft: rgba(104, 138, 117, .16); }
+body.world-studio { --world-glow: rgba(86, 154, 176, .2); --world-glow-soft: rgba(128, 158, 102, .17); }
+body.world-account { --world-glow: rgba(91, 158, 122, .2); }
+body.world-auth { --world-glow: rgba(107, 151, 171, .2); }
+body.world-film { --world-glow: rgba(218, 164, 105, .2); }
+
+.world-page .site-header {
+  color: #24483a;
+  background: rgba(245, 250, 246, .72);
+  border-bottom: 1px solid rgba(50, 96, 75, .16);
+  box-shadow: 0 8px 28px rgba(42, 82, 65, .08);
+  backdrop-filter: blur(20px) saturate(125%);
+}
+.world-page .brand { color: #183e31; }
+.world-page .brand span { color: #3e8665; text-shadow: none; }
+.world-page .main-nav a,
+.world-page .footer-links a { color: #4e6c5e; }
+.world-page .main-nav a:hover,
+.world-page .main-nav a.active,
+.world-page .footer-links a:hover { color: #183e31; }
+.world-page .button {
+  color: #fff;
+  background: linear-gradient(135deg, #347e5d, #28664c);
+  border-color: rgba(31, 92, 64, .28);
+  box-shadow: 0 6px 18px rgba(38, 103, 72, .18);
+}
+.world-page .button:hover { background: linear-gradient(135deg, #286e50, #1f5b43); }
+.world-page .button-outline {
+  color: #315b49;
+  border-color: rgba(50, 100, 75, .42);
+  background: rgba(249, 252, 247, .5);
+}
+.world-page .button-light { color: #234b39; background: #f6faf2; }
+.world-page .eyebrow,
+.world-page .note-icon,
+.world-page .strip-icon { color: #367a59; }
+.world-page h1,
+.world-page h2,
+.world-page h3,
+.world-page h4,
+.world-page strong,
+.world-page .section-heading h2,
+.world-page .community-banner h2 { color: #1d4033; }
+.world-page .hero-description,
+.world-page .page-hero > p:not(.eyebrow),
+.world-page .section-intro,
+.world-page .step-card p,
+.world-page .community-copy p,
+.world-page .library-empty p:not(.eyebrow),
+.world-page .catalog-empty p:not(.eyebrow) { color: #526f60; }
+.world-page .hero-note,
+.world-page .visual-caption,
+.world-page .hero-index { color: #557365; }
+.world-page .hero h1 span,
+.world-page .page-hero h1 span,
+.world-page .section-heading h2 span,
+.world-page .community-banner h2 span { color: #397b59; text-shadow: none; }
+.world-page .hero-home,
+.world-page .page-hero,
+.world-page .trust-strip,
+.world-page .section,
+.world-page .library-page,
+.world-page .rooms-page,
+.world-page .watch-page,
+.world-page .studio-page,
+.world-page .profile-page,
+.world-page .auth-page,
+.world-page .film-page {
+  color: #1d4033;
+  background: transparent;
+}
+.world-page .trust-strip {
+  border-top: 1px solid rgba(55, 102, 77, .12);
+  border-bottom: 1px solid rgba(55, 102, 77, .14);
+  background: rgba(235, 245, 235, .58);
+  backdrop-filter: blur(12px);
+}
+.world-page .trust-strip small,
+.world-page .preview-note { color: #5b7567; }
+.world-page .step-card,
+.world-page .panel,
+.world-page .search-field,
+.world-page .filter-chip,
+.world-page .room-option-card,
+.world-page .studio-panel,
+.world-page .account-panel,
+.world-page .auth-card,
+.world-page .room-sidebar,
+.world-page .catalog-empty,
+.world-page .profile-shortcut,
+.world-page .library-empty,
+.world-page .public-room-card,
+.world-page .film-card,
+.world-page .public-film-card,
+.world-page .studio-metric {
+  color: #234638;
+  border-color: rgba(58, 105, 79, .2);
+  background-color: rgba(247, 251, 244, .76);
+  background-image: linear-gradient(145deg, rgba(255,255,255,.62), rgba(236,246,234,.4));
+  box-shadow: 0 14px 38px rgba(36, 77, 55, .10), inset 0 1px rgba(255,255,255,.78);
+  backdrop-filter: blur(12px);
+}
+.world-page .step-card p,
+.world-page .room-option-card p,
+.world-page .studio-panel p,
+.world-page .profile-shortcut p { color: #5a7566; }
+.world-page .step-number { color: #6b8878; }
+.world-page .step-symbol,
+.world-page .empty-art,
+.world-page .empty-reel {
+  color: #377b58;
+  border-color: rgba(62, 118, 83, .25);
+  background: linear-gradient(145deg, #e6f2df, #c9dfc5);
+}
+.world-page .search-field input,
+.world-page input,
+.world-page select,
+.world-page textarea {
+  color: #234638;
+}
+.world-page .search-field input::placeholder,
+.world-page input::placeholder,
+.world-page textarea::placeholder { color: #829789; }
+.world-page .search-field { background: rgba(248,252,246,.8); }
+.world-page .filter-chip { color: #4d705d; }
+.world-page .filter-chip:hover,
+.world-page .filter-chip.active {
+  color: #214b37;
+  border-color: #5b9872;
+  background: rgba(122, 176, 129, .22);
+}
+.world-page .community-banner,
+.world-page .room-preview-banner,
+.world-page .community-banner {
+  color: #234638;
+  border-color: rgba(67, 111, 79, .22);
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(255,255,255,.6), transparent 26rem),
+    linear-gradient(120deg, rgba(232,243,224,.92), rgba(208,231,219,.9) 58%, rgba(190,219,204,.92));
+  box-shadow: 0 20px 55px rgba(43, 83, 56, .13), inset 0 1px rgba(255,255,255,.8);
+}
+.world-page .community-copy p { color: #4c6d5a; }
+.world-page .banner-orbit { border-color: rgba(64, 120, 83, .22); }
+.world-page .site-footer {
+  color: #5d7868;
+  border-top-color: rgba(55, 102, 77, .2);
+  background: rgba(232, 243, 231, .42);
+}
+.world-page .site-footer .brand { color: #214735; }
+.world-page .breadcrumb { color: #718879; }
+.world-page .breadcrumb a { color: #426c55; }
+.world-page .world-trail {
+  border-color: rgba(52, 103, 77, .18);
+  background: rgba(244, 250, 243, .72);
+  box-shadow: 0 9px 28px rgba(38, 80, 56, .10), inset 0 1px rgba(255,255,255,.8);
+  backdrop-filter: blur(18px);
+}
+.world-page .world-trail::before { color: #668575; }
+.world-page .world-trail a { color: #567362; }
+.world-page .world-trail a:hover { color: #1f4c36; background: rgba(102, 158, 115, .12); }
+.world-page .world-trail a[aria-current="page"] {
+  color: #204b36;
+  border-color: rgba(65, 125, 82, .32);
+  background: linear-gradient(135deg, rgba(133, 184, 130, .28), rgba(194, 220, 184, .28));
+  box-shadow: 0 0 20px rgba(87, 143, 94, .12), inset 0 1px #ffffffb8;
+}
+.world-page .world-trail .world-pin {
+  color: #47785a;
+  border-color: rgba(75, 126, 88, .28);
+  background: rgba(215, 235, 211, .65);
+}
+.world-page .world-trail a[aria-current="page"] .world-pin {
+  color: #28583e;
+  border-color: rgba(59, 120, 74, .42);
+  background: rgba(166, 207, 153, .5);
+  box-shadow: 0 0 12px rgba(82, 145, 91, .18);
+}
+.world-page .anime-world {
+  background:
+    radial-gradient(ellipse at 78% 16%, rgba(255,255,255,.35), transparent 20rem),
+    linear-gradient(180deg, #8fc6d9 0%, #d5e8dd 47%, #a7c69a 100%);
+}
+.world-page .anime-world .hero-copy { text-shadow: none; }
+.world-page .anime-world .hero h1,
+.world-page .anime-world .hero h1 span { color: #214a3a; text-shadow: 0 2px 18px rgba(255,255,255,.35); }
+.world-page .anime-world .hero-description { color: #355f50; }
+.world-page .anime-world .cinema-screen {
+  border-color: rgba(255,255,255,.8);
+  background: linear-gradient(180deg, #87b8cf, #edc6a1 54%, #5e8764);
+  box-shadow: 0 28px 75px rgba(40, 75, 58, .25), 0 0 45px rgba(255,255,255,.25), inset 0 0 0 5px rgba(255,255,255,.25);
+}
+.world-page .anime-world .screen-horizon { background: linear-gradient(180deg, #f2d0a9, #8eaf92 48%, #416c55); }
+.world-page .anime-world .screen-play { background: #327a59e8; }
+.world-page .anime-world .screen-caption { color: #fff8e8; text-shadow: 0 1px 8px #234; }
+.world-page .anime-world .scene-interact {
+  color: #234a37;
+  border-color: rgba(58, 111, 73, .38);
+  background: rgba(246, 251, 241, .72);
+  box-shadow: 0 8px 24px rgba(37, 82, 52, .14), inset 0 1px #fff;
+}
+.world-page .anime-world .scene-response { color: #466d55; }
+.world-page .anime-world .anime-moon {
+  background: radial-gradient(circle at 35% 32%, #fffef0, #e9e5c8 45%, #c7d6c4 78%);
+  box-shadow: 0 0 40px rgba(255,255,255,.6), 0 0 120px rgba(255,255,255,.25);
+}
+.world-page .anime-world .anime-cloud { background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(234,246,240,.36)); }
+.world-page .anime-world .anime-light { background: #fff9df; box-shadow: 0 0 15px 4px rgba(255,255,255,.7); }
+.world-page .anime-world .anime-petal { color: #f6fff0; text-shadow: 0 0 14px rgba(255,255,255,.8); }
+.world-page .video-stage {
+  border-color: rgba(72, 119, 85, .3);
+  background: linear-gradient(180deg, #1d302b, #111e1b);
+  box-shadow: 0 25px 65px rgba(29, 69, 48, .2);
+}
+.world-page .video-stage,
+.world-page .video-stage * { color: #f1f6ef; }
+.world-page .world-page-title,
+.world-page .status-label { color: #2b6045; }
+.world-page .info-dialog {
+  color: #234638;
+  border-color: rgba(61, 111, 80, .28);
+  background: #f3f8ef;
+}
+.world-page .info-dialog h2 { color: #1d4033; }
+.world-page .info-dialog p:not(.eyebrow) { color: #587565; }
+@media (max-width: 760px) {
+  body.world-page::before { opacity: .85; filter: blur(16px); }
+  .world-page .hero-home { background: transparent; }
+  .world-page .world-trail { background: rgba(244,250,243,.82); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.world-page::before { animation: none; }
+}
