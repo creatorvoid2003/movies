@@ -3242,3 +3242,68 @@ body.world-awake .living-bird { animation-duration: 24s; opacity: .48; }
     will-change: auto;
   }
 }
+
+
+/* DESTINATION HORIZONS — each part of the cinema world has its own landscape. */
+.living-horizon,
+.living-terrain {
+  position:absolute; right:-5%; bottom:-1%; left:-5%; pointer-events:none;
+}
+.living-horizon {
+  height:34%;
+  opacity:.34;
+  background:linear-gradient(180deg,transparent 0 20%,rgba(227,235,211,.14) 21%,rgba(104,139,112,.34) 100%);
+  clip-path:polygon(0 64%,12% 42%,23% 58%,38% 24%,52% 57%,66% 32%,79% 61%,91% 39%,100% 58%,100% 100%,0 100%);
+  filter:blur(2px);
+}
+.living-terrain {
+  height:20%;
+  opacity:.25;
+  background:linear-gradient(180deg,rgba(108,151,100,.1),rgba(43,91,59,.6));
+  clip-path:polygon(0 42%,15% 28%,29% 49%,43% 22%,58% 44%,73% 19%,87% 42%,100% 26%,100% 100%,0 100%);
+}
+body.world-library .living-horizon {
+  height:25%;
+  opacity:.27;
+  background:linear-gradient(180deg,rgba(231,243,230,.08),rgba(65,129,145,.4));
+  clip-path:polygon(0 52%,18% 47%,32% 55%,48% 42%,63% 51%,78% 44%,100% 54%,100% 100%,0 100%);
+}
+body.world-library .living-terrain {
+  height:13%;
+  opacity:.32;
+  background:linear-gradient(180deg,rgba(196,205,159,.35),rgba(77,120,81,.72));
+}
+body.world-rooms .living-horizon {
+  height:40%;
+  opacity:.42;
+  background:linear-gradient(180deg,rgba(228,231,203,.1),rgba(107,139,90,.55));
+}
+body.world-rooms .living-terrain {
+  height:24%;
+  opacity:.3;
+  background:repeating-linear-gradient(100deg,transparent 0 22px,rgba(36,91,51,.3) 23px 25px),linear-gradient(180deg,#91ad77,#416b4c);
+}
+body.world-watch .living-horizon {
+  height:48%;
+  opacity:.28;
+  background:linear-gradient(180deg,rgba(180,193,183,.12),rgba(26,53,47,.78));
+}
+body.world-watch .living-terrain {
+  height:27%;
+  opacity:.34;
+  background:linear-gradient(180deg,#496b5c,#132b25);
+}
+body.world-studio .living-horizon {
+  height:30%;
+  opacity:.32;
+  background:linear-gradient(180deg,rgba(239,238,211,.12),rgba(105,143,102,.48));
+}
+body.world-studio .living-terrain {
+  height:19%;
+  opacity:.36;
+  background:repeating-linear-gradient(86deg,transparent 0 18px,rgba(32,78,48,.32) 19px 22px),linear-gradient(180deg,#73966b,#365f47);
+}
+@media (max-width:760px) {
+  .living-horizon { height:24%; }
+  .living-terrain { height:13%; }
+}
