@@ -31,6 +31,9 @@
   let videoPreviewUrl = null;
   const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
   const ALLOWED_VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "ogv", "ogg", "mov"]);
+  const VIDEO_MIME_BY_EXTENSION = { mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm", ogv: "video/ogg", ogg: "video/ogg", mov: "video/quicktime" };
+  const videoExtension = (file) => String(file?.name || "").split(".").pop()?.toLowerCase() || "";
+  const getVideoMimeType = (file) => file?.type?.startsWith("video/") ? file.type : VIDEO_MIME_BY_EXTENSION[videoExtension(file)] || "";
   const isSupportedVideoFile = (file) => {
     const extension = String(file?.name || "").split(".").pop()?.toLowerCase() || "";
     return Boolean(file && Number.isFinite(file.size) && file.size > 0 &&
@@ -40,6 +43,7 @@
   const clearVideoPreview = () => {
     if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
     videoPreviewUrl = null;
+    window.moviesStudioSelectedMetadata = null;
     const preview = document.getElementById("studio-video-preview");
     const player = document.getElementById("studio-video-player");
     const metadata = document.getElementById("studio-file-metadata");
@@ -406,7 +410,7 @@
       description,
       original_file_name: file?.name || existing?.original_file_name || null,
       file_size_bytes: file?.size || existing?.file_size_bytes || null,
-      mime_type: file?.type || existing?.mime_type || null,
+      mime_type: getVideoMimeType(file) || existing?.mime_type || null,
       duration_seconds: selectedMetadata?.duration ?? existing?.duration_seconds ?? null,
       video_width: selectedMetadata?.width ?? existing?.video_width ?? null,
       video_height: selectedMetadata?.height ?? existing?.video_height ?? null,
@@ -468,12 +472,34 @@
     const preview = document.getElementById("studio-video-preview");
     const player = document.getElementById("studio-video-player");
     const previewStatus = document.getElementById("studio-video-preview-status");
-    if (preview && player && file.type.startsWith("video/")) {
+    const previewMimeType = getVideoMimeType(file);
+    if (preview && player && previewMimeType) {
       videoPreviewUrl = URL.createObjectURL(file);
-      player.src = videoPreviewUrl;
+      const activePreviewUrl = videoPreviewUrl;
+      player.onloadedmetadata = () => {
+        if (videoPreviewUrl !== activePreviewUrl) return;
+        const duration = Number(player.duration);
+        const width = Number(player.videoWidth);
+        const height = Number(player.videoHeight);
+        window.moviesStudioSelectedMetadata = {
+          duration: Number.isFinite(duration) && duration > 0 ? duration : null,
+          width: Number.isFinite(width) && width > 0 ? width : null,
+          height: Number.isFinite(height) && height > 0 ? height : null
+        };
+        if (previewStatus) previewStatus.textContent = "Local preview ready · " + (window.moviesStudioSelectedMetadata.duration ? formatDuration(window.moviesStudioSelectedMetadata.duration) : "duration unavailable") + (width && height ? " · " + width + " × " + height : "");
+      };
+      player.onerror = () => {
+        if (videoPreviewUrl !== activePreviewUrl) return;
+        window.moviesStudioSelectedMetadata = null;
+        if (previewStatus) previewStatus.textContent = "This browser cannot preview the selected format. The file may still be uploaded if it passes the format checks.";
+      };
+      player.src = activePreviewUrl;
+      player.dataset.mimeType = previewMimeType;
       preview.hidden = false;
-      if (previewStatus) previewStatus.textContent = "Local preview only — the video has not been uploaded yet.";
+      if (previewStatus) previewStatus.textContent = "Loading local preview — this video has not been uploaded yet.";
       player.load();
+    } else if (previewStatus) {
+      previewStatus.textContent = "The file is selected, but this browser cannot identify a preview format for it.";
     }
     updateUploadControls();
   });
