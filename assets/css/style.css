@@ -2020,3 +2020,10 @@ body::before {
   .cinema-screen { transform: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.motion-tilt {
+  transform: perspective(900px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-tilt { transform: none !important; }
+}
