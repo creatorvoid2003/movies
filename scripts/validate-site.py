@@ -125,6 +125,8 @@ def main():
     require(upload, 'retryDelays: [0, 3000, 5000, 10000, 20000]', "resumable uploads use bounded retry delays", failures)
     require(config, "publishableKey", "browser config uses a publishable key", failures)
     require(home, 'class="hero hero-home earth-world"', "homepage uses the natural Earth landscape", failures)
+    require(home, 'id="earth-globe"', "homepage has the 3D Earth container (CSS landscape stays as the fallback)", failures)
+    require(home, 'type="importmap"', "Three.js is mapped from a pinned CDN version", failures)
     if "anime-sky" in home or "anime-petal" in home:
         failures.append("Homepage must not reintroduce the superseded anime sky or floating petals.")
     require(motion, 'document.querySelector(".earth-world")', "natural landscape interaction is connected", failures)
