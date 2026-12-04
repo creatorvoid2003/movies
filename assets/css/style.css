@@ -3021,3 +3021,138 @@ body.world-film { --world-glow: rgba(218, 164, 105, .2); }
 @media (prefers-reduced-motion:reduce) {
   .earth-cloud { animation: none; }
 }
+
+
+/* NATURALISM DETAIL PASS: layered atmospheric perspective, terrain texture,
+   sunlight scatter and softer organic edges. These are lightweight CSS layers
+   so the world remains fast on mobile connections. */
+.world-page .earth-world {
+  isolation: isolate;
+  min-height: min(760px, calc(100svh - 100px));
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 76% 19%, rgba(255,250,222,.54), transparent 24%),
+    linear-gradient(180deg,#78b4d0 0%,#b7d6d9 35%,#d8e2cf 68%,#8ca982 100%);
+}
+.world-page .earth-landscape {
+  z-index: 0;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.08),transparent 44%),
+    radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.35),transparent 48%);
+}
+.earth-landscape::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.44;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 95%,rgba(255,255,255,.38),transparent 46%);
+  mix-blend-mode:soft-light;
+  pointer-events:none;
+}
+.earth-landscape::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(112deg,transparent 0 44%,rgba(255,247,215,.09) 48%,transparent 55%),
+    linear-gradient(180deg,transparent 49%,rgba(243,246,220,.14) 63%,rgba(54,91,61,.12) 100%);
+  pointer-events:none;
+}
+.earth-sun {
+  background:radial-gradient(circle at 35% 30%,#fffef0 0 9%,#fff1ca 36%,#f0d9a8 67%,rgba(237,205,151,.2) 72%);
+  box-shadow:0 0 22px 5px rgba(255,245,212,.28),0 0 90px 34px rgba(255,237,193,.24),0 0 190px 70px rgba(255,237,193,.12);
+}
+.earth-cloud {
+  height:58px;
+  background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.28));
+  filter:blur(13px);
+  opacity:.78;
+}
+.earth-cloud-one { top:22%; width:42vw; }
+.earth-cloud-two { top:38%; width:30vw; opacity:.5; }
+.earth-cloud-one::before,.earth-cloud-one::after,
+.earth-cloud-two::before,.earth-cloud-two::after {
+  filter:blur(2px);
+  box-shadow:0 8px 22px rgba(255,255,255,.16);
+}
+.earth-mountain-back {
+  height:40%;
+  opacity:.74;
+  filter:blur(1.5px);
+  background:
+    linear-gradient(180deg,rgba(221,231,218,.28),transparent 32%),
+    linear-gradient(155deg,#a9beb2 0%,#809d8d 48%,#607f6d 100%);
+}
+.earth-mountain-front {
+  height:27%;
+  background:
+    radial-gradient(ellipse at 22% 15%,rgba(177,197,145,.45),transparent 34%),
+    linear-gradient(165deg,#829b72 0%,#557d5a 50%,#365f49 100%);
+  filter:drop-shadow(0 -12px 18px rgba(66,104,73,.12));
+}
+.earth-forest {
+  height:15%;
+  opacity:.88;
+  background:
+    repeating-linear-gradient(82deg,transparent 0 13px,rgba(27,70,45,.38) 14px 17px,transparent 18px 31px),
+    linear-gradient(180deg,rgba(77,119,70,.2),#345f46);
+  filter:blur(.35px);
+}
+.world-page .earth-world .cinema-screen {
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 70% 18%,rgba(255,250,223,.85),transparent 13%),
+    linear-gradient(180deg,#80b8d1 0%,#b7d5d4 37%,#dfc9a3 58%,#829c78 59%,#587a5b 100%);
+}
+.world-page .earth-world .cinema-screen::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.2),transparent 32%),
+    repeating-linear-gradient(115deg,transparent 0 17px,rgba(255,255,255,.025) 18px 19px);
+  pointer-events:none;
+}
+.world-page .earth-world .screen-horizon {
+  filter:blur(.6px);
+  box-shadow:0 -16px 28px rgba(221,213,179,.14);
+}
+.world-page .earth-world .screen-scene-mountains {
+  filter:drop-shadow(0 -5px 7px rgba(241,232,198,.16));
+}
+.world-page .hero-copy,
+.world-page .hero-visual,
+.world-page .hero-index { position:relative; z-index:2; }
+.world-page .hero-description { text-shadow:0 1px 10px rgba(255,255,255,.24); }
+.world-page .world-trail { box-shadow:0 12px 32px rgba(37,69,53,.12),inset 0 1px rgba(255,255,255,.92); }
+.world-page.world-library {
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(255,255,255,.52),transparent 28%),
+    linear-gradient(180deg,#77b9d0 0%,#c9e1dc 46%,#a4c294 100%);
+}
+.world-page.world-rooms {
+  background:
+    radial-gradient(ellipse at 80% 18%,rgba(255,247,214,.46),transparent 24%),
+    linear-gradient(180deg,#91c5d5 0%,#e4e1c9 49%,#afc392 100%);
+}
+.world-page.world-studio {
+  background:
+    radial-gradient(ellipse at 22% 15%,rgba(255,255,255,.58),transparent 30%),
+    linear-gradient(180deg,#9bc9d8 0%,#dce9df 50%,#b4c99e 100%);
+}
+.world-page.world-watch {
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(224,177,121,.22),transparent 38%),
+    linear-gradient(180deg,#243c43 0%,#1b302f 52%,#0c1d1b 100%);
+}
+@media (max-width:760px) {
+  .world-page .earth-world { min-height:650px; }
+  .earth-mountain-back { filter:blur(2px); }
+  .earth-cloud { filter:blur(15px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .earth-cloud { animation:none; }
+}
