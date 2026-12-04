@@ -11,7 +11,7 @@
   <script src="assets/js/supabase-config.js" defer></script>
   <script src="assets/js/session-nav.js?v=20261202-2" defer></script>
   <script src="assets/js/app.js?v=20261202-2" defer></script>
-  <script src="assets/js/motion.js?v=20261204-3" defer></script>
+  <script src="assets/js/motion.js?v=20261204-4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -27,27 +27,38 @@
   </header>
 
   <main id="main-content">
-    <section class="hero hero-home" id="home">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot"></span> A DIFFERENT WAY TO WATCH</p>
-        <h1>Bring everyone<br>to the <span>same scene.</span></h1>
-        <p class="hero-description">A shared virtual cinema for discovering films and enjoying movie nights together, wherever everyone happens to be.</p>
-        <div class="hero-actions">
-          <a class="button" href="library.html">Explore the library <span aria-hidden="true">→</span></a>
-          <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-note"><span class="note-icon">✦</span> Free to watch. Better together.</div>
+    <section class="hero hero-home anime-world" id="home">
+      <div class="anime-sky" aria-hidden="true">
+        <span class="anime-moon"></span><span class="anime-cloud anime-cloud-one"></span>
+        <span class="anime-cloud anime-cloud-two"></span><span class="anime-light light-one"></span>
+        <span class="anime-light light-two"></span><span class="anime-petal petal-one">✦</span>
+        <span class="anime-petal petal-two">✧</span><span class="anime-petal petal-three">✦</span>
+        <span class="anime-silhouette"></span>
       </div>
-      <div class="hero-visual" aria-label="Illustration of a cinema screen">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> YOUR STORY STARTS HERE</p>
+        <h1>Step inside<br>the <span>story.</span></h1>
+        <p class="hero-description">Enter a living cinema world. Discover films, meet in virtual rooms and share every scene with people watching beside you.</p>
+        <div class="hero-actions">
+          <a class="button" href="library.html">Explore the world <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#how-it-works">Discover how it works <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-note"><span class="note-icon">✦</span> Your device. Your world. Shared stories.</div>
+      </div>
+      <div class="hero-visual" aria-label="Anime-inspired virtual cinema portal">
         <div class="visual-glow"></div>
         <div class="cinema-screen">
-          <div class="screen-stars"></div>
-          <div class="screen-horizon"></div>
+          <div class="screen-stars"></div><div class="screen-horizon"></div>
+          <div class="screen-scene-sun"></div><div class="screen-scene-mountains"></div>
           <div class="screen-play">▶</div>
-          <span class="screen-caption">YOUR NEXT MOVIE NIGHT</span>
+          <span class="screen-caption">A NEW WORLD IS WAITING</span>
         </div>
         <div class="viewer-stack" aria-hidden="true"><span>J</span><span>M</span><span>A</span><span>+</span></div>
-        <p class="visual-caption">ONE MOVIE <i></i> EVERYONE TOGETHER</p>
+        <p class="visual-caption">ENTER THE SCENE <i></i> WATCH TOGETHER</p>
+        <button class="scene-interact" id="scene-interact" type="button" aria-pressed="false">
+          <span class="scene-interact-pulse" aria-hidden="true"></span><span class="scene-interact-label">Touch to interact</span><span aria-hidden="true">↗</span>
+        </button>
+        <p class="scene-response" id="scene-response" role="status" aria-live="polite">Tap to awaken the cinema</p>
       </div>
       <div class="hero-index" aria-hidden="true">01 / 03</div>
     </section>
