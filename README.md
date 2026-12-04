@@ -617,3 +617,12 @@ The owner approved a multi-provider storage design:
 - Updated all eight pages to load the current atmosphere script.
 
 **Verification:** GitHub Actions checks the source, references, and JavaScript syntax. This remains layered CSS scenery rather than a full 3D globe. Android visual inspection and real user-flow tests are still required.
+
+
+## 2026-12-04 — Studio preview reliability
+
+- Studio now derives a browser preview MIME type from supported file extensions when Android or another browser supplies an empty or generic `File.type` value.
+- Local video preview captures duration and frame dimensions after the browser loads metadata, allowing draft records and the local readiness checker to use those values.
+- Preview errors are shown as local-preview limitations; they do not automatically block a supported file from being uploaded.
+- The browser still needs to support the selected codec/container to play the local preview. A successful upload is not proof that a published film can be played by viewers.
+- Automated validation now checks the MIME fallback and metadata capture code. Real Studio upload → publish → playback still requires a real signed-in admin test.
