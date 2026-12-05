@@ -3385,3 +3385,51 @@ body.world-page .earth-landscape { transform: translateZ(0); }
   .living-star { width: 1.5px; height: 1.5px; }
   .living-firefly { width: 3px; height: 3px; }
 }
+
+
+/* VISIBLE WORLD REPAIR — make the shared environment unmistakable on phones
+   and on every destination, while keeping all page controls above it. */
+body.world-page {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 48% 30% at 76% 12%,rgba(255,246,205,.42),transparent 72%),
+    linear-gradient(180deg,#69afd0 0%,#a9d3dc 34%,#d5e4d2 65%,#86a879 100%) !important;
+}
+body.world-page .living-atmosphere {
+  position:fixed; inset:0; z-index:0; opacity:1; overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 34%,rgba(255,255,255,.16),transparent 58%),
+    linear-gradient(180deg,rgba(102,177,211,.16),transparent 52%);
+}
+body.world-page .living-sun {
+  width:clamp(76px,11vw,142px); opacity:.92;
+  box-shadow:0 0 34px 12px rgba(255,247,210,.42),0 0 145px 58px rgba(255,237,186,.32);
+}
+body.world-page .living-cloud { opacity:.72; filter:blur(7px); }
+body.world-page .living-horizon {
+  height:43%; opacity:.78; filter:blur(1px);
+  background:linear-gradient(180deg,rgba(224,238,219,.12),rgba(111,151,111,.58));
+}
+body.world-page .living-terrain {
+  height:27%; opacity:.68;
+  background:
+    repeating-linear-gradient(100deg,transparent 0 26px,rgba(36,83,49,.22) 27px 30px,transparent 31px 49px),
+    linear-gradient(180deg,#9ab77e 0%,#668d5e 44%,#345f43 100%);
+}
+body.world-page .living-grass { height:19%; opacity:.32; }
+body.world-page > .living-atmosphere { z-index:0; }
+body.world-page > .site-header,
+body.world-page > .world-trail,
+body.world-page > main,
+body.world-page > .site-footer { position:relative; z-index:1; }
+body.world-page .site-header { background:rgba(239,248,242,.76); }
+body.world-page .world-trail { background:rgba(239,248,242,.78); }
+body.world-page main > section:not(.hero-home) { position:relative; }
+@media(max-width:760px) {
+  body.world-page { background:linear-gradient(180deg,#69afd0 0%,#b9d9dc 42%,#d8e4cd 70%,#759b6e 100%) !important; }
+  body.world-page .living-sun { width:78px; }
+  body.world-page .living-cloud { opacity:.62; filter:blur(9px); }
+  body.world-page .living-horizon { height:32%; opacity:.68; }
+  body.world-page .living-terrain { height:19%; opacity:.58; }
+  body.world-page .living-grass { height:12%; opacity:.25; }
+}
