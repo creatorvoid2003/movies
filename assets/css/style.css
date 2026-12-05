@@ -3324,3 +3324,64 @@ body > .site-footer { position: relative; z-index: 1; }
   .living-horizon { opacity: .38; }
   .living-terrain { opacity: .30; }
 }
+
+/* FINISHING PASS — night sky, fireflies and gentle environmental depth. */
+.living-night-sky,
+.living-fireflies {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.living-night-sky { opacity: 0; transition: opacity 1.4s ease; }
+.living-star {
+  position: absolute;
+  top: var(--star-y);
+  left: var(--star-x);
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #e8f1ff;
+  box-shadow: 0 0 7px 1px #c5d9ff88;
+  opacity: .12;
+  animation: starTwinkle 4.8s ease-in-out var(--star-delay) infinite;
+}
+.living-fireflies { opacity: 0; transition: opacity 1.2s ease; }
+.living-firefly {
+  position: absolute;
+  top: var(--fly-y);
+  left: var(--fly-x);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d8f7a2;
+  box-shadow: 0 0 8px 3px #b8ee7866, 0 0 18px 5px #a9df4b33;
+  animation: fireflyDrift 6s ease-in-out var(--fly-delay) infinite alternate;
+}
+body[data-dayphase="night"] .living-night-sky { opacity: .95; }
+body[data-dayphase="night"] .living-fireflies { opacity: .7; }
+body[data-dayphase="dusk"] .living-night-sky,
+body[data-dayphase="dawn"] .living-night-sky { opacity: .28; }
+body[data-dayphase="dusk"] .living-fireflies { opacity: .32; }
+body.world-awake .living-star { opacity: .72; }
+body.world-awake .living-firefly { box-shadow: 0 0 11px 4px #b8ee7899, 0 0 24px 8px #a9df4b55; }
+body.world-page .site-header { backdrop-filter: blur(14px); }
+body.world-page .world-trail { backdrop-filter: blur(12px); }
+body.world-page .hero-home { isolation: isolate; }
+body.world-page .earth-landscape { transform: translateZ(0); }
+@keyframes starTwinkle {
+  0%,100% { opacity: .18; transform: scale(.8); }
+  50% { opacity: .95; transform: scale(1.45); }
+}
+@keyframes fireflyDrift {
+  from { translate: -7px 4px; opacity: .25; }
+  to { translate: 12px -14px; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .living-star, .living-firefly { animation: none !important; }
+  .living-night-sky, .living-fireflies { transition: none; }
+}
+@media (max-width: 760px) {
+  .living-star { width: 1.5px; height: 1.5px; }
+  .living-firefly { width: 3px; height: 3px; }
+}
