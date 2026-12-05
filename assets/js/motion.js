@@ -48,6 +48,34 @@
   terrain.setAttribute("aria-hidden", "true");
   atmosphere.append(horizon, terrain);
 
+  // A light night-sky layer and low-level fireflies make the same world feel
+  // alive after sunset. Fixed positions avoid random layout shifts on mobile.
+  const nightSky = document.createElement("div");
+  nightSky.className = "living-night-sky";
+  nightSky.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 36; i += 1) {
+    const star = document.createElement("span");
+    star.className = "living-star";
+    star.style.setProperty("--star-x", ((i * 37 + 11) % 97) + "%");
+    star.style.setProperty("--star-y", ((i * 19 + 7) % 57) + "%");
+    star.style.setProperty("--star-delay", ((i % 9) * -0.7) + "s");
+    nightSky.appendChild(star);
+  }
+  atmosphere.appendChild(nightSky);
+
+  const fireflies = document.createElement("div");
+  fireflies.className = "living-fireflies";
+  fireflies.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 8; i += 1) {
+    const light = document.createElement("span");
+    light.className = "living-firefly";
+    light.style.setProperty("--fly-x", ((i * 29 + 8) % 94) + "%");
+    light.style.setProperty("--fly-y", (68 + (i % 4) * 7) + "%");
+    light.style.setProperty("--fly-delay", ((i % 6) * -1.1) + "s");
+    fireflies.appendChild(light);
+  }
+  atmosphere.appendChild(fireflies);
+
 
   const siteHeader = document.querySelector(".site-header");
   if (siteHeader && !document.querySelector(".world-trail")) {
